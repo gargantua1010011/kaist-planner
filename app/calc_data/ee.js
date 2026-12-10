@@ -7,11 +7,6 @@
   offNote:'2026 개설표에 없는 과목이에요(이후 개설 확인 필요)',
   // 학기별 추가 점검. 문자열=경고, null=문제없음(기본 점검 건너뜀), undefined=기본 점검으로
   check(c,t){ if (t.key=='2027-봄') return c.y27 ? null : '2027 봄 개설 목록(ERP)에 없는 과목이에요'; },
-  // 헤더에 켜고 끌 수 있는 대체 인정 규칙. map = {과목id:[대신 인정할 과목id]}
-  alts:[
-    {key:'altEM', label:'PH231을 EE 전기자기학 Ⅰ 대신 인정', map:{EE20004:['PH231']}},
-    {key:'altPr', label:'프로그래밍기초를 EE 프로그래밍·컴퓨터시스템 개론 대신 인정', map:{EE20009:['CS10001']}},
-  ],
   // 졸업요건 미터. role = 'major'(주전공) | 'second'(복수전공). m=null이면 기준 미확인
   meters(h,role){
     const CORE6=['EE20001','EE20002','EE20004','EE20009','EE20010','EE20011'];
