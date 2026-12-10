@@ -4,7 +4,7 @@ ROOT=pathlib.Path(__file__).resolve().parent.parent; OUT=pathlib.Path(sys.argv[1
 if OUT.exists() and any(OUT.iterdir()): sys.exit('대상 폴더가 비어 있지 않아요: %s'%OUT)
 OUT.mkdir(parents=True,exist_ok=True)
 shutil.copytree(ROOT/'app',OUT/'app',ignore=shutil.ignore_patterns('my_plan.js','.playwright-mcp'))
-shutil.copytree(ROOT/'tools',OUT/'tools',ignore=shutil.ignore_patterns('__pycache__'))
+shutil.copytree(ROOT/'tools',OUT/'tools',ignore=shutil.ignore_patterns('__pycache__','commit_branch.sh'))
 shutil.copy2(ROOT/'졸업로드맵_설계.md',OUT/'졸업로드맵_설계.md')
 shutil.copy2(ROOT/'public/LICENSE',OUT/'LICENSE')
 for d in ['docs','sample']:

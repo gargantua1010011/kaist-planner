@@ -722,6 +722,18 @@ aside{
 .info-ctrl label{display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color:var(--sub)}
 #info input[type=number]{width:54px; padding:3px 6px; text-align:center; background:var(--panel); font-variant-numeric:tabular-nums}
 #info select.quick-term{padding:3px 7px; font-size:12px; background:var(--panel); flex:1; min-width:100px}
+.ksel{position:relative; flex:1; min-width:110px}
+.ksel-b{width:100%; justify-content:space-between; padding:5px 10px; min-height:32px; font-size:12.5px; font-weight:500; text-align:left; border:1px solid var(--line-strong); border-radius:8px; background:var(--panel); color:var(--ink)}
+.ksel-b i{font-style:normal; font-size:10px; color:var(--muted)}
+.ksel-b[aria-expanded="true"]{border-color:var(--ink); box-shadow:0 0 0 2px var(--ring)}
+.ksel-l{position:fixed; z-index:90; margin:0; padding:5px; list-style:none; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; background:var(--panel); color:var(--ink); border:1px solid var(--line-strong); border-radius:12px; box-shadow:0 14px 36px rgba(0,0,0,.30)}
+.ksel-l[hidden]{display:none}
+.ksel-l li{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 12px; border-radius:8px; font-size:13.5px; cursor:pointer; white-space:nowrap}
+.ksel-l li:hover,.ksel-l li:active{background:var(--surface-hover)}
+.ksel-l li.on{font-weight:700; background:var(--surface)}
+.ksel-l li.on::after{content:'✓'; color:var(--edge-hl)}
+.ksel-l::-webkit-scrollbar{width:8px}
+.ksel-l::-webkit-scrollbar-thumb{background:var(--line-strong); border-radius:8px}
 .info-ctrl .btn-sm{padding:4px 9px; font-size:12px}
 .info-ctrl .btn-rm{background:transparent; border-color:var(--badline); color:var(--bad)}
 .info-ctrl .btn-rm:hover{background:var(--badbg); border-color:var(--bad)}
@@ -955,6 +967,8 @@ footer.legend{
 .leg-help{color:var(--muted); margin-left:auto}
 
 /* ---------- Mobile Responsive ---------- */
+#mEdges{display:none}
+.rel{display:none}
 /* 메뉴 묶음: 넓은 화면에서는 예전 배치 그대로(display:contents), 휴대폰에서는 삼선 메뉴 안의 시트 */
 #menuPanel{display:contents}
 #menuPanel > .alts-bar{flex:0 0 100%}
@@ -1004,24 +1018,45 @@ footer.legend{
   #bTheme::after{content:'테마 변경'; margin-left:8px; font-size:15px}
   #menuPanel .prog-group{order:2; width:100%}
   #menuPanel .opt-check{order:3}
+  #menuPanel > .alts-bar{flex:0 0 auto; width:100%; padding-top:12px; margin-top:2px}   /* PC의 폭 100% 규칙이 세로 배치에서는 높이 100%가 되는 것을 막는다 */
   #menuPanel > #extraBar{order:4}
   #menuPanel > #altsBar{order:5}
+  #menuPanel .alts-bar .field select{min-height:40px}
   #menuPanel .sp{display:none}
   #summary,#progNote,footer.legend{display:none}
-  /* 한 학기씩 크게 */
-  #termNav{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 12px 4px; position:sticky; top:0; z-index:6; background:var(--bg,var(--panel))}
+  /* 한 학기씩 크게: 가운데는 크게, 양옆 학기는 작게 비치고 밀면 한 학기씩 멈춘다 */
+  #termNav{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 12px 4px; flex:none}
   #termNav button{width:52px; height:52px; font-size:26px; padding:0; border-radius:14px; flex:none}
   #termNav button:disabled{opacity:.3}
   #termNav .tn-t{text-align:center; line-height:1.25}
   #termNav .tn-t b{display:block; font-size:20px}
   #termNav .tn-t span{font-size:12px; color:var(--muted)}
-  #boardwrap{overflow-x:hidden; overflow-y:auto}
-  #grid{display:block; width:auto; min-height:0; padding:4px 12px 76px}
-  .col{width:min(100%,480px); margin:0 auto}
-  .col:not(.cur){display:none}
+  #boardwrap{display:flex; flex-direction:column; overflow:hidden; padding-bottom:46px}
+  #grid{display:flex; flex:1; min-height:0; width:auto; padding:6px 11% 10px; gap:10px; align-items:stretch; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; scrollbar-width:none}
+  #grid::-webkit-scrollbar{display:none}
+  .col{flex:0 0 78%; min-width:0; max-width:78%; width:auto; margin:0; scroll-snap-align:center; scroll-snap-stop:always; height:100%; min-height:0; transform:scale(var(--s,.86)); opacity:var(--o,.55); transform-origin:center center; will-change:transform}
+  .col .body{overflow-y:auto; min-height:0; overscroll-behavior:contain; -webkit-overflow-scrolling:touch}
   .col .h b{display:none}
   .col .h{justify-content:flex-end; gap:8px}
   svg#edges{display:none}
+  #mEdges{display:block; position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; z-index:8; overflow:visible}
+  #mEdges .edge{stroke-width:1.7; opacity:.65}
+  #mEdges .edge.hl{stroke-width:2; opacity:1}
+  #mEdges .edge.dim{opacity:.12}
+  .col.cur .rel{display:flex; justify-content:space-between; align-items:flex-start; gap:6px; margin-top:6px}
+  .rel .rg{display:flex; flex-direction:column; gap:3px; min-width:0; max-width:50%; flex:0 1 auto}
+  .card{min-width:0}
+  .rel .rg.R{align-items:flex-end; margin-left:auto}
+  .rel .rg.solo{max-width:100%}
+  .rb{display:flex; align-items:center; gap:4px; max-width:100%; overflow:hidden; white-space:nowrap; font-size:11px; line-height:1.45; padding:1px 8px; color:var(--sub); border:1px solid var(--line-strong); background:color-mix(in srgb,var(--panel) 82%,transparent); -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px)}
+  .rb[hidden]{display:none}
+  .rb .n{min-width:0; overflow:hidden; text-overflow:ellipsis}
+  .rb em{font-style:normal; color:var(--muted); flex:none}
+  .rb b{flex:none; font-weight:700}
+  .rel .rg.L .rb{border-radius:10px 10px 10px 3px}
+  .rel .rg.R .rb{border-radius:10px 10px 3px 10px}
+  .rb.bad{border-color:var(--bad); background:color-mix(in srgb,var(--bad) 12%,transparent); color:var(--bad)}
+  .rb.more{padding:1px 8px}
   #info{border-radius:14px 14px 0 0; max-height:46%}
   #infoBody{columns:1; padding:10px 12px 16px}
   #info:not(.closed) #infoBody{padding-bottom:16px}
@@ -1054,7 +1089,8 @@ footer.legend{
   .info-badges .ibadge, .info-row{font-size:13px}
   .info-sub{font-size:12.5px}
   #info input[type=number]{width:64px; font-size:15px; min-height:38px}
-  #info select.quick-term{font-size:14px; min-height:38px}
+  .ksel-b{font-size:14px; min-height:40px}
+  .ksel-l li{padding:12px 14px; font-size:15px}
   .btn-sm{min-height:36px; font-size:13.5px}
   .goal-l li{font-size:14px; padding:5px 0}
   #goalDlg h2, #altDlg h2{font-size:17px}
@@ -1158,7 +1194,7 @@ footer.legend{
   </aside>
   <button type="button" id="asideTog" aria-label="과목 목록 접기·펼치기" title="과목 목록 접기·펼치기">‹</button>
   <button type="button" id="listTog" aria-expanded="false">과목 목록 ▲</button>
-  <div id="boardwrap"><div id="termNav" aria-label="학기 이동"></div><div id="grid"><svg id="edges"></svg></div></div>
+  <div id="boardwrap"><div id="termNav" aria-label="학기 이동"></div><div id="grid"><svg id="edges"></svg></div><svg id="mEdges" aria-hidden="true"></svg></div>
   <div id="info" class="closed" role="region" aria-label="과목 세부"><div id="infoBar"><span id="infoTitle">과목 세부</span><button type="button" id="infoX" aria-label="과목 세부 닫기">✕</button></div><div id="infoBody"></div></div>
 </main>
 
@@ -1587,6 +1623,24 @@ function visibleTerms(){
   return TERMS.filter(t=>!t.seasonal || S.opts.season || S.placed.some(p=>p.t==t.key));
 }
 
+// 휴대폰: 카드마다 선수·후속 관계를 계산한다. 바로 앞뒤 학기의 과목은 화살표(drawMEdges)로, 그 밖은 카드 안의 말풍선으로 보여 준다(앞 학기=왼쪽, 뒤 학기=오른쪽).
+function buildRel(an){
+  const ord={}; visibleTerms().forEach((t,i)=>ord[t.key]=i);
+  const pl=Object.fromEntries(S.placed.map(p=>[p.iid,p])), rel={};
+  const add=(me,other,e,kind)=>{ const a=pl[me], b=pl[other]; if(!a||!b) return; const oa=ord[a.t], ob=ord[b.t]; if(oa==null||ob==null||oa==ob) return;
+    (rel[me]||=[]).push({other:b,side:ob<oa?'L':'R',adj:Math.abs(oa-ob)==1,ok:e.ok,key:e.from+'-'+e.to,kind}); };
+  for(const e of an.edges){ if(e.rec) continue; add(e.to,e.from,e,'선수'); add(e.from,e.to,e,'후속'); }
+  return rel;
+}
+const shortTerm=k=>termByKey[k]&&!termByKey[k].done?termByKey[k].label.replace(/^20/,''):'이수';
+function relHtml(p){
+  const r=(window._rel||{})[p.iid]; if(!r||!r.length) return '';
+  const solo=!(r.some(x=>x.side=='L')&&r.some(x=>x.side=='R'));   // 한쪽에만 있으면 폭을 넓게
+  const side=(sd)=>{ const L=r.filter(x=>x.side==sd); if(!L.length) return '';
+    const show=L.slice(0,2), more=L.length-show.length;
+    return `<span class="rg ${sd}${solo?' solo':''}">${show.map(x=>`<span class="rb ${x.ok?'':'bad'}" data-adj="${x.adj?1:0}" data-e="${x.key}" title="${esc(x.kind+': '+byId[x.other.id].name+' ('+termByKey[x.other.t].label+')')}">${sd=='L'?'<b>‹</b>':''}<span class="n">${esc(byId[x.other.id].name)}</span><em>${esc(shortTerm(x.other.t))}</em>${sd=='R'?'<b>›</b>':''}</span>`).join('')}${more>0?`<span class="rb more">${sd=='L'?'<b>‹</b>':''}+${more}${sd=='R'?'<b>›</b>':''}</span>`:''}</span>`; };
+  return `<div class="rel">${side('L')}${side('R')}</div>`;
+}
 function cardHtml(p,an){
   const c=byId[p.id], r=an.res[p.iid], km=kindMeta(c);
   const cls=['card']; if (c.kind=='전공필수') cls.push('req');
@@ -1600,14 +1654,15 @@ function cardHtml(p,an){
   const deptTag = isProg(c) && PROGS[c.cat] ? `<span class="dtag">${esc(PROGS[c.cat].label)}</span>` : '';
   return `<div class="${cls.join(' ')}" draggable="true" data-iid="${p.iid}" style="--kc:${km.color}" title="${esc(tip)}">
     <div class="nm">${esc(c.name)}</div>
-    <div class="mt"><span>${crOf(p)}학점</span><span class="ktag">${km.tag}</span>${deptTag}${flag}</div>
+    <div class="mt"><span>${crOf(p)}학점</span><span class="ktag">${km.tag}</span>${deptTag}${flag}</div>${relHtml(p)}
     <button class="x" data-x="${p.iid}" title="빼기" aria-label="${esc(c.name)} 빼기">✕</button></div>`;
 }
 
 function render(){
   const an = analyze(); window._an = an; window._gp = goal ? goalPlan(goal) : null; if(goal&&!window._gp) goal=null;
   renderSummary();
-  const grid=$('#grid'); grid.querySelectorAll('.col').forEach(e=>e.remove());
+  window._rel=buildRel(an);
+  const grid=$('#grid'); const keepTop=(grid.querySelector('.col.cur .body')||{}).scrollTop||0; grid.querySelectorAll('.col').forEach(e=>e.remove());
   for (const t of visibleTerms()){
     const items = S.placed.filter(p=>p.t==t.key);
     const cr = items.reduce((a,p)=>a+crOf(p),0);
@@ -1618,8 +1673,8 @@ function render(){
       <div class="body">${items.map(p=>cardHtml(p,an)).join('')||`<div class="empty">${t.done?'지금까지 이수한 과목':S.leave[t.key]?'휴학으로 표시된 학기':'과목을 끌어 놓으세요'}</div>`}</div>`;
     grid.appendChild(col);
   }
-  renderPalette(); renderInfo(); renderIssues(an); renderGoalDlg(); renderTermNav(); if($('#statDlg').open) fillStat(); $('#cartN').textContent=S.cart.length?'('+S.cart.length+')':'';
-  requestAnimationFrame(()=>drawEdges(an));
+  renderPalette(); renderInfo(); renderIssues(an); renderGoalDlg(); renderTermNav(); { const cb=document.querySelector('.col.cur .body'); if(cb&&keepTop) cb.scrollTop=keepTop; } if($('#statDlg').open) fillStat(); $('#cartN').textContent=S.cart.length?'('+S.cart.length+')':'';
+  requestAnimationFrame(()=>{ drawEdges(an); drawMEdges(); });
 }
 
 function drawEdges(an){
@@ -1719,7 +1774,7 @@ function renderInfo(){
     h+=`<div class="info-ctrl">
       <label>학점 <input type="number" id="crIn" min="0" max="12" step="1" value="${crOf(p)}"></label>
       ${c.est&&p.cr==null?'<span style="color:var(--muted);font-size:11px">(추정값)</span>':''}
-      <select class="quick-term" id="mvTerm" aria-label="학기 이동">${availTerms.map(t=>`<option value="${t.key}"${t.key==p.t?' selected':''}>${esc(t.label)}</option>`).join('')}</select>
+      ${kselHtml('mvTerm',availTerms.map(t=>[t.key,t.label]),p.t,'학기 이동')}
       <button type="button" class="btn-sm btn-rm" data-x="${p.iid}">빼기</button>
     </div>`;
     if (r.errs.length || r.warns.length){
@@ -1733,14 +1788,14 @@ function renderInfo(){
     h+=`<div class="info-ctrl">
       <span style="color:var(--sub);font-weight:600">학점 ${c.cr}${c.est?' (추정값)':''}</span>
       ${alreadyUsed ? '<span style="margin-left:auto;font-size:11.5px;color:var(--muted)">이미 배치됨</span>'
-        : `<select class="quick-term" id="addTerm" aria-label="추가할 학기">${availTerms.map(t=>`<option value="${t.key}">${esc(t.label)}</option>`).join('')}</select><button type="button" class="btn-sm btn-primary" id="bAddTerm">추가</button>`}
+        : `${kselHtml('addTerm',availTerms.map(t=>[t.key,t.label]),availTerms[0]&&availTerms[0].key,'추가할 학기')}<button type="button" class="btn-sm btn-primary" id="bAddTerm">추가</button>`}
     </div>`;
   }
   h+=`<div class="info-ctrl">${c.pre.length?`<button type="button" class="btn-sm" data-goal="${c.id}">선수 경로 보기</button>`:''}${c.multi?'':`<button type="button" class="btn-sm" data-cart="${c.id}">${S.cart.includes(c.id)?'목표에서 빼기':'목표에 담기'}</button>`}</div>`;
   el.innerHTML=h; syncInfo(c.name);
   const inp=$('#crIn'); if(inp) inp.onchange=()=>{ const v=Math.max(0,Math.min(12,+inp.value||0)); p.cr=v; save(); render(); };
-  const mv=$('#mvTerm'); if(mv) mv.onchange=()=>{ move(p.iid, mv.value); focusTerm(mv.value); commit(); };
-  const addBtn=$('#bAddTerm'); if(addBtn) addBtn.onclick=()=>{ const t=$('#addTerm').value; place(c.id,t); focusTerm(t); commit(); };
+  
+  const addBtn=$('#bAddTerm'); if(addBtn) addBtn.onclick=()=>{ const t=$('#addTerm').dataset.value; place(c.id,t); focusTerm(t); commit(); };
 }
 
 
@@ -1961,18 +2016,81 @@ if (MY.plan) { $('#bSample').hidden=false; $('#bSample').onclick=()=>{
 const COURSE_VAL={}; (()=>{ const dl=document.createElement('datalist'); dl.id='courseList'; dl.innerHTML=ALL.map(c=>{ const v=c.name+' · '+c.id; COURSE_VAL[v]=c.id; return `<option value="${esc(v)}"></option>`; }).join(''); document.body.appendChild(dl); })();
 
 
+
+// ---------- 테마에 맞는 스크롤 목록(기본 select 대신) ----------
+function kselHtml(id,opts,val,label){
+  const cur=opts.find(o=>o[0]==val)||opts[0]||['',''];
+  return `<div class="ksel" id="${id}" data-value="${esc(cur[0])}"><button type="button" class="ksel-b" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(label)}"><span>${esc(cur[1])}</span><i aria-hidden="true">▾</i></button><ul class="ksel-l" role="listbox" hidden>${opts.map(o=>`<li role="option" data-v="${esc(o[0])}"${o[0]==cur[0]?' class="on" aria-selected="true"':''}>${esc(o[1])}</li>`).join('')}</ul></div>`;
+}
+function kselClose(){ document.querySelectorAll('.ksel-l:not([hidden])').forEach(l=>{ l.hidden=true; l.previousElementSibling.setAttribute('aria-expanded','false'); }); }
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.ksel-b');
+  if(b){ const l=b.nextElementSibling, wasOpen=!l.hidden; kselClose(); if(wasOpen) return;
+    const r=b.getBoundingClientRect(), spaceUp=r.top-12, spaceDown=innerHeight-r.bottom-12, up=spaceUp>=Math.min(260,spaceDown)||spaceUp>spaceDown;
+    l.hidden=false; b.setAttribute('aria-expanded','true');
+    l.style.left=Math.max(8,Math.min(r.left,innerWidth-Math.max(r.width,170)-8))+'px'; l.style.minWidth=Math.max(r.width,170)+'px';
+    l.style.maxHeight=Math.min(280,up?spaceUp:spaceDown)+'px';
+    if(up){ l.style.bottom=(innerHeight-r.top+6)+'px'; l.style.top='auto'; } else { l.style.top=(r.bottom+6)+'px'; l.style.bottom='auto'; }
+    l.querySelector('.on')?.scrollIntoView({block:'nearest'}); return; }
+  const li=e.target.closest('.ksel-l li');
+  if(li){ const k=li.closest('.ksel'); k.dataset.value=li.dataset.v; k.querySelector('.ksel-b span').textContent=li.textContent; k.querySelectorAll('li').forEach(x=>{ x.classList.toggle('on',x==li); x.setAttribute('aria-selected',x==li); }); kselClose();
+    if(k.id=='mvTerm'&&sel&&sel.iid){ move(sel.iid,li.dataset.v); focusTerm(li.dataset.v); commit(); }
+    return; }
+  kselClose();
+});
+document.addEventListener('keydown',e=>{ if(e.key=='Escape') kselClose(); });
+window.addEventListener('resize',kselClose);
+
 // ---------- 휴대폰 화면: 한 학기씩, 삼선 메뉴, ⓘ 안내 ----------
 const mobileMQ=window.matchMedia('(max-width: 820px)');
 function isMobile(){ return mobileMQ.matches; }
 let curKey=null;
 function ensureCur(){ const L=visibleTerms(); if(!L.some(t=>t.key==curKey)) curKey=(L.find(t=>!t.done)||L[0]).key; return L; }
 function focusTerm(k){ if(termByKey[k]) curKey=k; }
-function renderTermNav(){
+function renderTermNav(noCenter){
   const L=ensureCur(), i=L.findIndex(t=>t.key==curKey), t=L[i];
   $('#termNav').innerHTML=`<button type="button" data-tnav="-1"${i<=0?' disabled':''} aria-label="이전 학기">‹</button><div class="tn-t"><b>${esc(t.label)}</b><span>${i+1} / ${L.length}</span></div><button type="button" data-tnav="1"${i>=L.length-1?' disabled':''} aria-label="다음 학기">›</button>`;
   document.querySelectorAll('.col').forEach(c=>c.classList.toggle('cur',c.dataset.term==curKey));
+  if(!noCenter&&isMobile()){ carLockFor(120); carCenter(curKey,true); carUpdate(); }
+  drawMEdges();
 }
-function stepTerm(d){ const L=ensureCur(), i=L.findIndex(t=>t.key==curKey)+d; if(L[i]){ curKey=L[i].key; renderTermNav(); const bw=$('#boardwrap'); if(bw) bw.scrollTop=0; } }
+function drawMEdges(){
+  const svg=$('#mEdges'); if(!svg) return;
+  if(!isMobile()||!window._an){ svg.innerHTML=''; return; }
+  const br=$('#boardwrap').getBoundingClientRect(), gr=$('#grid').getBoundingClientRect();
+  const L=visibleTerms(), ord={}; L.forEach((t,i)=>ord[t.key]=i); const ci=ord[curKey]; if(ci==null){ svg.innerHTML=''; return; }
+  const pl=Object.fromEntries(S.placed.map(p=>[p.iid,p])), drawn=new Set();
+  const mk=(id,col)=>`<marker id="${id}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0.8L10 5L0 9.2z" fill="${col}"/></marker>`;
+  let h=`<defs>${mk('mah','var(--edge)')}${mk('mahh','var(--edge-hl)')}${mk('mahb','var(--bad)')}</defs>`;
+  const gs=window._gp&&window._gp.iids, selI=sel&&sel.iid, focus=!!(gs||selI);   // 강조(파란색)는 고른 과목이나 경로 보기일 때만
+  const inside=(r,p)=>r.top>=p.top-1&&r.bottom<=p.bottom+1;
+  for(const e of window._an.edges){ if(e.rec) continue;
+    const a=pl[e.from], b=pl[e.to]; if(!a||!b) continue; const oa=ord[a.t], ob=ord[b.t];
+    if(oa==null||ob==null||Math.abs(oa-ob)!=1||Math.abs(oa-ci)>1||Math.abs(ob-ci)>1) continue;
+    const ca=document.querySelector(`.card[data-iid="${e.from}"]`), cb=document.querySelector(`.card[data-iid="${e.to}"]`); if(!ca||!cb) continue;
+    const ra=ca.getBoundingClientRect(), rb=cb.getBoundingClientRect(), pa=ca.closest('.body').getBoundingClientRect(), pb=cb.closest('.body').getBoundingClientRect();
+    if(!inside(ra,pa)||!inside(rb,pb)) continue;   // 학기 안에서 스크롤돼 가려진 카드는 말풍선으로 대신한다
+    const x1=oa<ob?ra.right:ra.left, x2=oa<ob?rb.left:rb.right;
+    if(x1<gr.left+1||x1>gr.right-1||x2<gr.left+1||x2>gr.right-1) continue;
+    const X1=x1-br.left, X2=x2-br.left, Y1=ra.top+ra.height/2-br.top, Y2=rb.top+rb.height/2-br.top, k=Math.max(12,Math.abs(X2-X1)/2), dir=X2>=X1?1:-1;
+    const d=`M${X1} ${Y1}C${X1+dir*k} ${Y1} ${X2-dir*k} ${Y2} ${X2} ${Y2}`;
+    const hl=gs?(gs.has(e.from)&&gs.has(e.to)):(selI&&(e.from==selI||e.to==selI));
+    h+=`<path class="edge${hl?' hl':''}${e.ok?'':' bad'}${focus&&!hl&&e.ok?' dim':''}" d="${d}" marker-end="url(#${!e.ok?'mahb':hl?'mahh':'mah'})"/>`; drawn.add(e.from+'-'+e.to);
+  }
+  svg.setAttribute('width',br.width); svg.setAttribute('height',br.height); svg.innerHTML=h;
+  document.querySelectorAll('.col.cur .rb[data-adj="1"]').forEach(b=>{ b.hidden=drawn.has(b.dataset.e); });   // 화살표로 보이면 말풍선은 숨김
+}
+let carLock=false, carTick=0, carTimer=0;
+function carCenter(key,instant){ const g=$('#grid'), c=g&&g.querySelector(`.col[data-term="${key}"]`); if(!c) return; g.scrollTo({left:Math.max(0,c.offsetLeft-(g.clientWidth-c.offsetWidth)/2),behavior:instant?'auto':'smooth'}); }
+function carUpdate(){   // 가운데에 가까울수록 크고 또렷하게
+  const g=$('#grid'); if(!g||!isMobile()) return; const gr=g.getBoundingClientRect(), cx=gr.left+gr.width/2; let best=null, bd=1e9;
+  g.querySelectorAll('.col').forEach(c=>{ const r=c.getBoundingClientRect(), d=Math.abs(r.left+r.width/2-cx)/Math.max(1,c.offsetWidth); const t=Math.min(d,1);
+    c.style.setProperty('--s',(1-.14*t).toFixed(3)); c.style.setProperty('--o',(1-.45*t).toFixed(2)); if(d<bd){ bd=d; best=c; } });
+  if(best&&!carLock&&best.dataset.term!=curKey){ curKey=best.dataset.term; renderTermNav(true); }
+}
+function carLockFor(ms){ carLock=true; clearTimeout(carTimer); carTimer=setTimeout(()=>{ carLock=false; carUpdate(); },ms); }
+{ const g=$('#grid'); g.addEventListener('scroll',()=>{ if(!carTick) carTick=requestAnimationFrame(()=>{ carTick=0; carUpdate(); drawMEdges(); }); },{passive:true,capture:true}); window.addEventListener('resize',()=>drawMEdges()); }   // capture: 학기 안쪽(위아래) 스크롤도 같이 받는다
+function stepTerm(d){ const L=ensureCur(), i=L.findIndex(t=>t.key==curKey)+d; if(L[i]){ curKey=L[i].key; renderTermNav(true); carLockFor(500); carCenter(curKey,false); } }
 function menuToggle(open){
   const o=open==null?!document.body.classList.contains('m-menu-open'):open;
   document.body.classList.toggle('m-menu-open',o); $('#bMenu').setAttribute('aria-expanded',o);
@@ -1994,10 +2112,6 @@ document.addEventListener('click',e=>{
 for(const id of ['statDlg','noteDlg']){ const d=$('#'+id); d.addEventListener('click',e=>{ if(e.target===d) d.close(); }); }
 document.addEventListener('keydown',e=>{ if(e.key=='Escape'){ $('#legendPop').hidden=true; if(document.body.classList.contains('m-menu-open')) menuToggle(false); } });
 mobileMQ.addEventListener('change',()=>{ menuToggle(false); render(); });
-{ let sx=0, sy=0;   // 좌우로 밀어 학기 이동
-  const bw=$('#boardwrap');
-  bw.addEventListener('touchstart',e=>{ const t=e.touches[0]; sx=t.clientX; sy=t.clientY; },{passive:true});
-  bw.addEventListener('touchend',e=>{ if(!isMobile()||e.target.closest('input,select,button')) return; const t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy; if(Math.abs(dx)>70&&Math.abs(dy)<45) stepTerm(dx<0?1:-1); },{passive:true}); }
 // ---------- 목표 장바구니·조합하기 ----------
 { const cd=$('#cartDlg'), pd=$('#planDlg'); let res=null, stage='preview';
   const nm=id=>byId[id].name;
