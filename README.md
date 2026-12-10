@@ -57,6 +57,7 @@ python3 -m http.server 8765
 
 ## 구조
 - `app/index.html`: 화면과 계산 엔진(학과 이름이나 과목 id를 직접 쓰지 않아요)
+- `app/fonts/`: 기기마다 한글이 자모로 깨지는 것을 막으려고 넣은 한글 글꼴(Noto Sans CJK KR에서 쓰는 글자만 추출, SIL OFL). 다시 만들려면 `tools/build_font.py`(fonttools 필요).
 - `app/calc_data/*.js`: 학과별 과목·선수·졸업요건, 대체과목(`equiv.js`), 타 학과 인정(`recog.js`), 이수 형태(`tracks.js`). 형식과 새 학과 추가법은 [`app/calc_data/README.md`](app/calc_data/README.md)
 - `app/calc_data/my_plan.js`: 내 기본 전공·휴학·시간표(선택, 기본은 비어 있어요)
 - `tools/`: 데이터 대조·생성 스크립트와 배포용 빌드(`build_deploy.py`). 일부는 원본 자료(`raw/`, 저장소에 없음)가 있어야 돌아가요.

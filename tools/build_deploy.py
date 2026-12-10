@@ -10,7 +10,7 @@ idx=re.sub(r'\s*<script src="calc_data/my_plan\.js"></script>','',idx)          
 idx=re.sub(r'<script src="(calc_data/[^"]+\.js)"></script>',lambda m:'<script src="%s?v=%s"></script>'%(m.group(1),h),idx)
 if 'name="robots"' not in idx: idx=idx.replace('<head>','<head>\n<meta name="robots" content="noindex, nofollow">',1)
 (OUT/'index.html').write_text(idx,encoding='utf8')
-(OUT/'_headers').write_text('/*\n  X-Robots-Tag: noindex, nofollow\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n  Cache-Control: public, max-age=300\n',encoding='utf8')
+(OUT/'_headers').write_text('/*\n  X-Robots-Tag: noindex, nofollow\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n  Cache-Control: public, max-age=300\n/fonts/*\n  Cache-Control: public, max-age=86400\n',encoding='utf8')
 (OUT/'robots.txt').write_text('User-agent: *\nDisallow: /\n',encoding='utf8')
 try: commit=subprocess.check_output(['git','-C',str(ROOT),'rev-parse','--short','HEAD'],text=True).strip()
 except Exception: commit='?'
