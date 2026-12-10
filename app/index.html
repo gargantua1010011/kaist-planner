@@ -661,6 +661,30 @@ aside{
 #altDlg .nt-act{display:flex; justify-content:flex-end; gap:6px; margin-top:10px}
 .alt-chip.custom button{border:0; background:transparent; color:var(--muted); cursor:pointer; padding:0 2px}
 #bAltAdd{padding:3px 10px; font-size:12px}
+#cartDlg,#planDlg{width:min(540px,calc(100vw - 24px)); border:1px solid var(--line-strong); border-radius:14px; background:var(--panel); color:var(--ink); padding:0; box-shadow:0 18px 50px rgba(0,0,0,.35)}
+#planDlg{width:min(1000px,calc(100vw - 24px))}
+#cartDlg::backdrop,#planDlg::backdrop{background:rgba(0,0,0,.45)}
+#cartBody,#planBody{padding:20px 20px 16px; max-height:86vh; overflow:auto}
+#cartBody h2,#planBody h2{margin:0 0 8px; font-size:16px}
+#cartBody .nt-act,#planBody .nt-act{display:flex; justify-content:flex-end; gap:6px; margin-top:14px; flex-wrap:wrap}
+.cart-l{list-style:none; margin:8px 0; padding:0; max-height:32vh; overflow:auto}
+.cart-l li{display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid var(--line); font-size:13px}
+.cart-l li .gn{flex:1; min-width:0}
+.cart-l li button{border:0; background:transparent; color:var(--muted); padding:2px 6px; min-height:0}
+.cart-add{display:flex; gap:6px; margin:8px 0}
+.cart-add input{flex:1; min-width:0; padding:7px 9px; font-size:13px; border:1px solid var(--line-strong); border-radius:7px; background:var(--surface); color:var(--ink)}
+.cart-opt{display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; margin-top:10px; font-size:12.5px; color:var(--sub)}
+.cart-opt label{display:inline-flex; align-items:center; gap:5px}
+.cart-opt input[type=number]{width:60px; padding:4px 6px}
+.pv{display:flex; gap:10px; overflow:auto; padding:6px 2px 10px; margin-top:8px}
+.pv-col{flex:none; width:176px; border:1px solid var(--line); border-radius:10px; padding:8px; background:var(--surface)}
+.pv-h{display:flex; justify-content:space-between; font-size:12.5px; font-weight:700; margin-bottom:6px}
+.pv-h span{font-weight:500; color:var(--muted); font-variant-numeric:tabular-nums}
+.pv-c{border:1px solid var(--line); border-left:3px solid var(--line-strong); border-radius:7px; background:var(--panel); padding:5px 7px; margin-bottom:5px; font-size:12px; line-height:1.35}
+.pv-c.old{opacity:.6}
+.pv-c.new{border-left-color:var(--edge-hl); box-shadow:0 0 0 1px var(--edge-hl)}
+.pv-c small{display:block; color:var(--muted); font-size:10.5px}
+.plan-warn{font-size:12.5px; color:var(--warn); margin:4px 0; line-height:1.45}
 #goalDlg::backdrop{background:rgba(0,0,0,.45)}
 #goalDlg h2{margin:0 0 8px; font-size:16px}
 #goalDlg .goal-l{max-height:46vh}
@@ -1044,6 +1068,7 @@ footer.legend{
 
     <div class="hdr-actions">
       <button id="bSample" class="btn-primary" hidden title="저장된 시간표 계획으로 불러와요">내 계획 불러오기</button>
+      <button id="bCart" class="btn-ghost" type="button" title="목표 과목을 담아 두고 학기별 추천 배치를 만들어요">목표 조합 <span id="cartN"></span></button>
       <button id="bHelp" class="btn-ghost" type="button" title="사용 전 안내를 다시 봐요">안내</button>
       <button id="bSave" class="btn-ghost" type="button" title="시간표를 파일(.json)로 저장해요">파일 저장</button>
       <button id="bLoad" class="btn-ghost" type="button" title="저장한 시간표 파일을 불러와요">파일 불러오기</button>
@@ -1096,10 +1121,12 @@ footer.legend{
   <p class="goal-sum">학과나 담당 교수에게 인정받은 대체 과목을 직접 넣을 수 있어요. 이 규칙은 내 브라우저와 저장 파일에만 남고, 인정 여부는 꼭 직접 확인해야 해요.</p>
   <label class="alt-f">선수과목으로 요구되는 과목<input id="altNeed" list="courseList" placeholder="과목 이름이나 코드를 입력하고 목록에서 고르세요" autocomplete="off"></label>
   <label class="alt-f">대신 인정할 과목<input id="altUse" list="courseList" placeholder="과목 이름이나 코드를 입력하고 목록에서 고르세요" autocomplete="off"></label>
-  <datalist id="courseList"></datalist>
   <div class="alt-err" id="altErr"></div>
   <div class="nt-act"><button type="button" class="btn-ghost" id="altCancel">취소</button><button type="button" class="btn-primary" id="altOk">추가</button></div>
 </dialog>
+
+<dialog id="cartDlg" aria-labelledby="cartT"><div id="cartBody"></div></dialog>
+<dialog id="planDlg" aria-labelledby="planT"><div id="planBody"></div></dialog>
 
 <dialog id="goalDlg" aria-labelledby="goalT"><div id="goalBody"></div></dialog>
 
@@ -1204,7 +1231,7 @@ let S;
 const firstProg = () => PROG_LIST[0] ? PROG_LIST[0].id : '';
 // 처음 상태는 개인 설정 없이 시작한다(휴학 없음, 추가 이수 형태 없음). MY(my_plan.js)의 학과·휴학·계획은 "내 계획 불러오기"를 눌렀을 때만 적용한다.
 function fresh(){ const o={season:false}; for (const a of allAlts()) o[a.key]=true;
-  return {placed:[],leave:{},opts:o,custom:[],next:1,start:defaultStart(),prog:{major:firstProg(),extras:[]}}; }
+  return {placed:[],leave:{},opts:o,custom:[],cart:[],plan:{mode:'even',target:18},next:1,start:defaultStart(),prog:{major:firstProg(),extras:[]}}; }
 const TRACKS = window.CALC_TRACKS || {}, KINDS = (TRACKS.common && TRACKS.common.kinds) || [];
 const kindLabel = k => (KINDS.find(x=>x.key==k)||{}).label || k;
 const allAlts = () => PROG_LIST.flatMap(p=>(p.alts||[]).map(a=>Object.assign({prog:p.id},a)));
@@ -1221,6 +1248,9 @@ S.prog.extras = S.prog.extras.filter(x=>KINDS.some(k=>k.key==x.kind) && (!x.prog
 S.opts = Object.assign(fresh().opts, S.opts);
 const cleanCustom = a => (Array.isArray(a)?a:[]).filter(x=>x&&byId[x.need]&&byId[x.use]&&x.need!=x.use).map(x=>({need:x.need,use:x.use}));
 S.custom = cleanCustom(S.custom);
+const cleanCart = a => [...new Set((Array.isArray(a)?a:[]).filter(id=>byId[id]&&!byId[id].multi))];
+S.cart = cleanCart(S.cart);
+S.plan = {mode:(S.plan&&S.plan.mode)=='fast'?'fast':'even', target:Math.max(6,Math.min(MAX_CR,+(S.plan&&S.plan.target)||18))};
 if (!validStart(S.start)) S.start = S.placed.length ? {y:2026,s:'가을'} : defaultStart();   // 시작 학기가 없던 예전 저장본은 2026 가을로 본다
 buildTerms(S.start);
 S.placed = S.placed.filter(p=>byId[p.id] && termByKey[p.t]);
@@ -1280,7 +1310,7 @@ function analyze(){
 let goal=null;
 function goalPlan(gid){
   if(!byId[gid]) return null;
-  const reg=TERMS.filter(t=>!t.done&&!t.seasonal);
+  const reg=TERMS.filter(t=>!t.done&&!t.seasonal&&!S.leave[t.key]);   // 휴학 학기는 건너뛴다
   const byC={}; for(const p of S.placed)(byC[p.id]||=[]).push(p);
   const posOf=p=>{ const t=termByKey[p.t]; if(t.done) return -1; const n=reg.filter(r=>r.idx<t.idx).length; return t.seasonal?n-0.5:n; };
   const memo={}, busy=new Set(), iids=new Set();
@@ -1303,6 +1333,87 @@ function goalPlan(gid){
   (function walk(id){ if(path.has(id)) return; path.add(id); for(const q of byId[id].pre) walk(q); })(gid);
   const nodes=[...path].filter(id=>id!=gid).map(id=>memo[id]).sort((a,b)=>a.level-b.level||(a.c.name<b.c.name?-1:1));
   return {goal:g,nodes,iids,steps:g.level+1};
+}
+
+// ---------- 목표 장바구니 → 추천 배치 ----------
+// 이미 놓은 과목은 고정하고, 담아 둔 목표 과목과 그 선수 중 아직 안 놓은 과목만 학기에 넣는다. 설계: 추천배치_설계.md
+// 지키는 것: 선수는 엄격히 앞 학기, 개설 학기(offered), 학기당 최대 학점(이미 놓은 학점 포함). 이미 놓은 과목의 선수 문제도 같이 푼다.
+// 1) 과목별 가능한 학기 창 [ES,LS] 계산  2) 목표를 모두 끝내는 가장 이른 학기를 되돌리기 탐색으로 찾기  3) mode='even'이면 그 안에서 학점이 고르게 되도록 옮기기
+function planGoals(goals,o){
+  o=Object.assign({mode:'even',target:18,max:MAX_CR},o||{});
+  const slots=TERMS.filter(t=>!t.done&&!S.leave[t.key]&&(!t.seasonal||S.opts.season)).sort((a,b)=>a.idx-b.idx), m=slots.length;
+  const byC={}; for(const p of S.placed)(byC[p.id]||=[]).push(p);
+  const placedOf=id=>[id,...equivIds(id),...altsFor(id)].flatMap(i=>byC[i]||[]);
+  const tIdx=p=>termByKey[p.t].idx;
+  const posAfter=q=>{ let k=0; while(k<m&&slots[k].idx<=q) k++; return k; };      // idx가 q보다 큰 첫 학기 위치
+  const posBefore=q=>{ let k=-1; while(k+1<m&&slots[k+1].idx<q) k++; return k; };   // idx가 q보다 작은 마지막 학기 위치
+  const used=slots.map(t=>S.placed.filter(p=>p.t==t.key).reduce((a,p)=>a+crOf(p),0));
+  const issues=[], dropped=[];
+  // 뿌리: 목표(끝까지 가능한 한 일찍), 고정 과목의 빠진 선수(그 학기 앞까지)
+  let roots=[];
+  for(const g of goals||[]){ if(byId[g] && !placedOf(g).length) roots.push({id:g,goal:true}); }
+  for(const p of S.placed){ if(termByKey[p.t].done) continue; const c=byId[p.id];
+    for(const q of c.pre){ if(placedOf(q).some(x=>x!==p&&tIdx(x)<tIdx(p))) continue;
+      if(placedOf(q).length){ issues.push(`${c.name}: 선수 ${byId[q].name}이(가) 같은 학기이거나 뒤에 놓여 있어서 옮겨야 해요`); continue; }
+      roots.push({id:q,lt:tIdx(p),why:c.name}); } }
+  for(let round=0;round<30;round++){
+    const V={}, order=[], busy=new Set();
+    const node=id=>{ if(V[id]) return V[id]; const c=byId[id]; const n=V[id]={id,c,cr:c.cr||0,deps:[],succ:[],lt:Infinity,goal:false,ok:slots.map(t=>offered(c,t)&&(c.cr||0)<=o.max)};
+      if(busy.has(id)) return n; busy.add(id);
+      for(const q of c.pre){ const pl=placedOf(q); if(pl.length) n.deps.push({fixed:Math.min(...pl.map(tIdx))}); else { const d=node(q); n.deps.push({node:d}); d.succ.push(n); } }
+      busy.delete(id); order.push(n); return n; };
+    for(const r of roots){ const n=node(r.id); if(r.goal) n.goal=true; if(r.lt!=null) n.lt=Math.min(n.lt,r.lt); }
+    const nodes=order;   // 의존 순서(선수 먼저)
+    for(const n of nodes){ let e=0; for(const d of n.deps) e=Math.max(e,d.fixed!=null?posAfter(d.fixed):d.node.ES+1); n.ESraw=e; while(e<m&&!n.ok[e]) e++; n.ES=e; }
+    const setLS=D=>{ for(let i=nodes.length-1;i>=0;i--){ const n=nodes[i]; let h=n.goal?D:m-1; if(n.lt<Infinity) h=Math.min(h,posBefore(n.lt)); for(const s of n.succ) h=Math.min(h,s.LS-1); while(h>=0&&!n.ok[h]) h--; n.LS=h; } };
+    setLS(m-1);
+    // 창이 비는 "원인" 과목만 찾는다: 자기 자신의 한계(목표 기한·놓인 후속 과목)만으로도 ES가 넘는 과목. 후속 때문에 창이 줄어든 선수들은 원인이 아니다.
+    const bad=nodes.filter(n=>{ let h=n.lt<Infinity?posBefore(n.lt):m-1; while(h>=0&&!n.ok[h]) h--; return n.ES>h; });
+    if(bad.length){   // 창이 비는 과목: 그 과목에 기대는 뿌리를 빼고 다시 한다
+      const badSet=new Set(bad.map(n=>n.id)); const hit=r=>{ const seen=new Set(); const dfs=id=>{ if(badSet.has(id)) return id; if(seen.has(id)) return null; seen.add(id); for(const q of byId[id].pre){ if(placedOf(q).length) continue; const x=dfs(q); if(x) return x; } return null; }; return dfs(r.id); };
+      const keep=[]; for(const r of roots){ const b=hit(r); if(b){ const bn=V[b], own=bn.id==r.id;
+        const why0=bn.cr>o.max?`한 과목이 ${bn.cr}학점이라 학기 최대 ${o.max}학점을 넘어요`:(bn.ES>=m||!bn.ok.some(Boolean)?'계획 기간 안에 열리는 학기가 없어요':'선수 순서와 개설 학기가 맞는 학기가 없어요');
+        dropped.push({id:r.id,name:byId[r.id].name,goal:!!r.goal,why:r.why||'',reason:(own?'':`선수 ${bn.c.name}: `)+why0}); } else keep.push(r); }
+      roots=keep; continue; }
+    if(!nodes.length) return {ok:true,assign:[],dropped,issues,slots,used,D:-1,empty:true};
+    // 학점 총량 검사: 담은 과목(과 선수)의 학점 합이 계획 기간에 남은 자리보다 크면 더 찾지 않는다
+    const totalCr=nodes.reduce((a,n)=>a+n.cr,0), room=k=>Math.max(0,o.max-used[k]);
+    const capAll=slots.reduce((a,_,k)=>a+room(k),0);
+    if(totalCr>capAll) return {ok:false,dropped,issues,slots,used,reason:`새로 놓아야 할 과목이 모두 ${totalCr}학점인데, 계획 기간에 남은 자리는 ${capAll}학점이에요. 목표를 줄이거나 휴학 학기·시작 학기를 확인해 주세요.`};
+    // 목표를 끝내는 가장 이른 학기 D를 찾는다
+    let D0=0; for(const n of nodes) if(n.goal) D0=Math.max(D0,n.ES); for(const n of nodes) if(n.lt<Infinity) D0=Math.max(D0,n.ES);
+    let asg=null, Dstar=-1, abort=false;
+    for(let D=D0;D<m&&!asg;D++){
+      setLS(D); if(nodes.some(n=>n.ES>n.LS)) continue;
+      let capD=0; for(let k=0;k<=D;k++) capD+=room(k); if(totalCr>capD) continue;   // 이 학기까지 남은 자리가 모자라면 건너뛴다
+      const ord=[...nodes].sort((a,b)=>a.LS-b.LS||a.ES-b.ES), load=used.slice(), A={}; let cnt=0;
+      const rec=i=>{ if(i==ord.length) return true; if(++cnt>60000){ abort=true; return false; }
+        const n=ord[i]; let lo=n.ES; for(const d of n.deps) if(d.node) lo=Math.max(lo,A[d.node.id]+1);
+        for(let k=lo;k<=n.LS;k++){ if(!n.ok[k]||load[k]+n.cr>o.max) continue; A[n.id]=k; load[k]+=n.cr; if(rec(i+1)) return true; load[k]-=n.cr; delete A[n.id]; if(abort) return false; }
+        return false; };
+      if(rec(0)){ asg=A; Dstar=D; }
+    }
+    if(!asg) return {ok:false,dropped,issues,slots,used,reason:abort?'조건이 빡빡하고 목표가 많아 끝까지 찾지 못했어요. 목표를 줄여서 다시 해 주세요.':'학점 한도와 개설 학기, 선수 순서 때문에 계획 기간 안에 모두 넣을 수 없어요. 목표를 줄이거나 휴학 학기를 확인해 주세요.'};
+    setLS(Dstar);
+    if(o.mode=='even'){   // 같은 완료 학기 안에서 학기별 학점이 고르게 되도록 옮긴다
+      const load=used.slice(); for(const n of nodes) load[asg[n.id]]+=n.cr;
+      const cost=L=>L*L+8*Math.max(0,L-o.target)**2;
+      for(let pass=0;pass<60;pass++){ let moved=false;
+        for(const n of nodes){ let lo=n.ES; for(const d of n.deps) if(d.node) lo=Math.max(lo,asg[d.node.id]+1); let hi=n.LS; for(const s of n.succ) hi=Math.min(hi,asg[s.id]-1);
+          const cur=asg[n.id]; let best=cur, bestD=0;
+          for(let k=lo;k<=hi;k++){ if(k==cur||!n.ok[k]||load[k]+n.cr>o.max) continue;
+            const dlt=cost(load[k]+n.cr)+cost(load[cur]-n.cr)-cost(load[k])-cost(load[cur]);
+            if(dlt<bestD-1e-9){ bestD=dlt; best=k; } }
+          if(best!=cur){ load[cur]-=n.cr; load[best]+=n.cr; asg[n.id]=best; moved=true; } }
+        if(!moved) break; }
+    }
+    const out=nodes.map(n=>{ const k=asg[n.id]; const why = n.goal?'목표 과목':(roots.some(r=>r.id==n.id&&r.lt!=null)?'놓은 과목의 선수':'선수과목');
+      const note = k==n.ES ? (n.deps.length?'선수 다음 학기에 바로':'가장 이른 학기')+(n.ES>n.ESraw?' · 개설 학기에 맞춰요':'') : '학점 균형을 위해 옮겼어요';
+      return {id:n.id,name:n.c.name,cr:n.cr,termKey:slots[k].key,term:slots[k].label,pos:k,goal:n.goal,why,note}; }).sort((a,b)=>a.pos-b.pos||(a.name<b.name?-1:1));
+    const load=used.slice(); for(const a of out) load[a.pos]+=a.cr;
+    return {ok:true,assign:out,dropped,issues,slots,used,load,D:Dstar,finish:slots[Dstar].label};
+  }
+  return {ok:false,dropped,issues,slots,used,reason:'계산이 끝나지 않았어요'};
 }
 
 // ---------- 졸업 요건 요약 ----------
@@ -1459,7 +1570,7 @@ function render(){
       <div class="body">${items.map(p=>cardHtml(p,an)).join('')||`<div class="empty">${t.done?'지금까지 이수한 과목':S.leave[t.key]?'휴학으로 표시된 학기':'과목을 끌어 놓으세요'}</div>`}</div>`;
     grid.appendChild(col);
   }
-  renderPalette(); renderInfo(); renderIssues(an); renderGoalDlg();
+  renderPalette(); renderInfo(); renderIssues(an); renderGoalDlg(); $('#cartN').textContent=S.cart.length?'('+S.cart.length+')':'';
   requestAnimationFrame(()=>drawEdges(an));
 }
 
@@ -1576,7 +1687,7 @@ function renderInfo(){
         : `<select class="quick-term" id="addTerm" aria-label="추가할 학기">${availTerms.map(t=>`<option value="${t.key}">${esc(t.label)}</option>`).join('')}</select><button type="button" class="btn-sm btn-primary" id="bAddTerm">추가</button>`}
     </div>`;
   }
-  if (c.pre.length) h+=`<div class="info-ctrl"><button type="button" class="btn-sm" data-goal="${c.id}">선수 경로 보기</button></div>`;
+  h+=`<div class="info-ctrl">${c.pre.length?`<button type="button" class="btn-sm" data-goal="${c.id}">선수 경로 보기</button>`:''}${c.multi?'':`<button type="button" class="btn-sm" data-cart="${c.id}">${S.cart.includes(c.id)?'목표에서 빼기':'목표에 담기'}</button>`}</div>`;
   el.innerHTML=h; syncInfo(c.name);
   const inp=$('#crIn'); if(inp) inp.onchange=()=>{ const v=Math.max(0,Math.min(12,+inp.value||0)); p.cr=v; save(); render(); };
   const mv=$('#mvTerm'); if(mv) mv.onchange=()=>{ move(p.iid, mv.value); commit(); };
@@ -1714,7 +1825,7 @@ document.addEventListener('click',e=>{
   const card=e.target.closest('.card'); if(card){ sel={iid:+card.dataset.iid}; return render(); }
   const pi=e.target.closest('.pitem'); if(pi){ sel={cid:pi.dataset.cid}; return render(); }
   const tb=e.target.closest('[data-tab]'); if(tb){ tab=tb.dataset.tab; return syncTabs(); }
-  if (!e.target.closest('aside,#issues,header,.m-switch,#info,#goalDlg,#altDlg,#altsBar,#asideTog')) { if(sel){ sel=null; render(); } }
+  if (!e.target.closest('aside,#issues,header,.m-switch,#info,#goalDlg,#altDlg,#cartDlg,#planDlg,#altsBar,#asideTog')) { if(sel){ sel=null; render(); } }
 });
 document.addEventListener('keydown',e=>{
   if (e.key=='Escape' && sel){ sel=null; render(); return; }
@@ -1787,7 +1898,7 @@ $('#bClear').onclick=e=>{
     return;
   }
   clearTimeout(clearArmed); clearArmed=null; btn.textContent='전부 비우기'; btn.classList.remove('armed');
-  const o=S.opts, pr=S.prog, st=S.start, cu=S.custom; S=fresh(); S.opts=o; S.prog=pr; S.start=st; S.custom=cu; sel=null; commit();
+  const o=S.opts, pr=S.prog, st=S.start, cu=S.custom, ca=S.cart, pl=S.plan; S=fresh(); S.opts=o; S.prog=pr; S.start=st; S.custom=cu; S.cart=ca; S.plan=pl; sel=null; commit();
 };
 if (MY.plan) { $('#bSample').hidden=false; $('#bSample').onclick=()=>{
   if (MY.programs) { const m=MY.programs; S.prog={major:m.major||firstProg(),extras:[...(m.second?[{id:'x'+(S.next++),kind:'double',prog:m.second}]:[]),...(m.extras||[]).map(x=>Object.assign({id:'x'+(S.next++)},x))]}; }
@@ -1796,11 +1907,68 @@ if (MY.plan) { $('#bSample').hidden=false; $('#bSample').onclick=()=>{
   S.placed=[]; for (const k in MY.plan) for (const id of MY.plan[k]) place(id,k);
   sel=null; commit();
 }; }
+// 과목 검색 목록(대체 선수·목표 장바구니가 같이 쓴다): 입력창에서 "이름 · 코드"를 골라야 과목으로 인정한다
+const COURSE_VAL={}; (()=>{ const dl=document.createElement('datalist'); dl.id='courseList'; dl.innerHTML=ALL.map(c=>{ const v=c.name+' · '+c.id; COURSE_VAL[v]=c.id; return `<option value="${esc(v)}"></option>`; }).join(''); document.body.appendChild(dl); })();
+
+// ---------- 목표 장바구니·조합하기 ----------
+{ const cd=$('#cartDlg'), pd=$('#planDlg'); let res=null, stage='preview';
+  const nm=id=>byId[id].name;
+  const placedTerm=id=>{ const p=S.placed.find(q=>q.id==id); return p?termByKey[p.t].label:null; };
+  function renderCart(){
+    const items=S.cart.map(id=>{ const t=placedTerm(id); return `<li><span class="gn">${esc(nm(id))} <span style="color:var(--muted)">${esc(codeOf(byId[id])||id)}</span></span><span class="gs ${t?'ok':'no'}">${t?'이미 놓임 · '+esc(t):'미배치'}</span><button type="button" data-cart-del="${id}" aria-label="${esc(nm(id))} 빼기">✕</button></li>`; }).join('');
+    $('#cartBody').innerHTML=`<h2 id="cartT">목표 과목 장바구니</h2>
+      <div class="goal-sum">듣고 싶은 목표 과목을 담아 두면, 필요한 선수과목까지 합쳐서 학기별 추천 배치를 만들어 줘요. 이미 놓은 과목은 그대로 두고, 먼저 미리보기를 본 다음에 반영해요. 과목 세부 창의 "목표에 담기"로도 담을 수 있어요.</div>
+      <div class="cart-add"><input id="cartIn" list="courseList" placeholder="과목 이름이나 코드를 입력하고 목록에서 고르세요" autocomplete="off"><button type="button" class="btn-ghost" id="cartAdd">담기</button></div>
+      <div id="cartErr" class="alt-err"></div>
+      <ul class="cart-l">${items||'<li style="color:var(--muted)">아직 담은 과목이 없어요</li>'}</ul>
+      <div class="cart-opt">
+        <span>배치 방식</span>
+        <label><input type="radio" name="cmode" value="even"${S.plan.mode=='even'?' checked':''}>고르게 (학기별 학점을 비슷하게)</label>
+        <label><input type="radio" name="cmode" value="fast"${S.plan.mode=='fast'?' checked':''}>빠르게 (앞 학기부터 채우기)</label>
+      </div>
+      <div class="cart-opt"><label>학기당 목표 학점 <input type="number" id="cartTarget" min="6" max="${MAX_CR}" value="${S.plan.target}"></label><span>최대 ${MAX_CR}학점(넘지 않아요)</span></div>
+      <div class="nt-act"><button type="button" class="btn-ghost" id="cartClose">닫기</button><button type="button" class="btn-primary" id="cartRun"${S.cart.length||true?'':' disabled'}>조합하기</button></div>`;
+  }
+  const openCart=()=>{ renderCart(); if(!cd.open) cd.showModal(); };
+  function previewHtml(r){
+    const added=new Map(); for(const a of r.assign) (added.get(a.termKey)||added.set(a.termKey,[]).get(a.termKey)).push(a);
+    const cols=r.slots.filter(t=>S.placed.some(p=>p.t==t.key)||added.has(t.key));
+    const crOfTerm=k=>S.placed.filter(p=>p.t==k).reduce((a,p)=>a+crOf(p),0)+(added.get(k)||[]).reduce((a,x)=>a+x.cr,0);
+    return `<div class="pv">${cols.map(t=>{ const old=S.placed.filter(p=>p.t==t.key).map(p=>`<div class="pv-c old">${esc(nm(p.id))}<small>${crOf(p)}학점 · 기존</small></div>`).join(''), nw=(added.get(t.key)||[]).map(a=>`<div class="pv-c new">${esc(a.name)}<small>${a.cr}학점 · ${esc(a.why)}<br>${esc(a.note)}</small></div>`).join('');
+      return `<div class="pv-col"><div class="pv-h">${esc(t.label)}<span>${crOfTerm(t.key)}/${MAX_CR}</span></div>${old}${nw}</div>`; }).join('')}</div>`;
+  }
+  function renderPlan(){
+    if(stage=='done'){
+      let nb=0; for(const v of Object.values(window._an.res)) nb+=v.errs.length;
+      $('#planBody').innerHTML=`<h2 id="planT">계획에 반영했어요</h2><div class="goal-sum">${res.assign.length}과목을 추천한 학기에 놓았어요. ${nb?`선수 문제가 ${nb}건 있어요. 점검 결과에서 확인해 주세요.`:'선수 문제는 없어요.'}<br>개설 여부와 학점은 꼭 직접 확인해 주세요. 장바구니는 비웠어요.</div><div class="nt-act"><button type="button" class="btn-primary" data-plan-close>확인</button></div>`; return; }
+    const r=res; const warn=[...r.issues,...r.dropped.map(d=>d.why?`${d.why}의 선수 ${d.name}을(를) 앞 학기에 넣을 수 없어요 (${d.reason})`:`${d.name}은(는) 넣을 수 없어서 뺐어요 (${d.reason})`)];
+    const peak=r.ok&&r.load?Math.max(...r.load.map((x,i)=>r.assign.some(a=>a.pos==i)?x:0),0):0;
+    $('#planBody').innerHTML=`<h2 id="planT">추천 배치 미리보기</h2>`+
+      (r.ok?(r.assign.length?`<div class="goal-sum">새로 놓을 과목 <b>${r.assign.length}개</b> · 목표를 모두 마치는 가장 이른 학기 <b>${esc(r.finish)}</b> · 새 과목이 들어가는 학기 중 가장 많은 학점 <b>${peak}</b> (${S.plan.mode=='even'?'고르게':'빠르게'}). 파란 테두리가 새로 놓을 과목이에요. 아직 시간표는 바뀌지 않았어요.</div>`:`<div class="goal-sum">새로 놓을 과목이 없어요. 담은 목표가 이미 놓여 있거나 놓을 수 있는 과목이 없어요.</div>`)
+        :`<div class="goal-sum" style="color:var(--bad)">${esc(r.reason)}</div>`)+
+      warn.map(w=>`<div class="plan-warn">● ${esc(w)}</div>`).join('')+(r.ok&&r.assign.length?previewHtml(r):'')+
+      `<div class="nt-act"><button type="button" class="btn-ghost" data-plan-back>← 장바구니</button><button type="button" class="btn-ghost" data-plan-close>닫기</button>${r.ok&&r.assign.length?'<button type="button" class="btn-primary" data-plan-apply>반영하기</button>':''}</div>`;
+  }
+  document.addEventListener('click',e=>{
+    if(e.target.closest('#bCart')) return openCart();
+    if(e.target.closest('#cartClose')) return cd.close();
+    const del=e.target.closest('[data-cart-del]'); if(del){ S.cart=S.cart.filter(x=>x!=del.dataset.cartDel); save(); renderCart(); renderHeader(); render(); return; }
+    if(e.target.closest('#cartAdd')){ const v=$('#cartIn').value.trim(), id=COURSE_VAL[v], er=$('#cartErr'); if(!id){ er.textContent='목록에 있는 과목을 골라 주세요.'; return; } if(S.cart.includes(id)){ er.textContent='이미 담은 과목이에요.'; return; } if(byId[id].multi){ er.textContent='여러 번 놓는 과목은 담을 수 없어요.'; return; } S.cart.push(id); save(); renderCart(); render(); return; }
+    const tg=e.target.closest('[data-cart]'); if(tg){ const id=tg.dataset.cart; S.cart=S.cart.includes(id)?S.cart.filter(x=>x!=id):[...S.cart,id]; save(); toast(S.cart.includes(id)?'목표 장바구니에 담았어요':'목표 장바구니에서 뺐어요'); render(); return; }
+    if(e.target.closest('#cartRun')){ res=planGoals(S.cart,{mode:S.plan.mode,target:S.plan.target,max:MAX_CR}); stage='preview'; cd.close(); renderPlan(); pd.showModal(); return; }
+    if(e.target.closest('[data-plan-back]')){ pd.close(); openCart(); return; }
+    if(e.target.closest('[data-plan-close]')){ pd.close(); return; }
+    if(e.target.closest('[data-plan-apply]')){ for(const a of res.assign) place(a.id,a.termKey); S.cart=[]; stage='done'; save(); commit(); renderPlan(); return; }
+  });
+  document.addEventListener('change',e=>{
+    if(e.target.name=='cmode'){ S.plan.mode=e.target.value=='fast'?'fast':'even'; save(); }
+    if(e.target.id=='cartTarget'){ S.plan.target=Math.max(6,Math.min(MAX_CR,+e.target.value||18)); e.target.value=S.plan.target; save(); }
+  });
+  for(const d of [cd,pd]) d.addEventListener('click',e=>{ if(e.target===d) d.close(); });
+}
 // ---------- 대체 선수 직접 추가 ----------
-{ const dlg=$('#altDlg'), lst=$('#courseList'); let byVal={};
-  const val=c=>c.name+' · '+c.id;
-  const open=()=>{ byVal={}; lst.innerHTML=ALL.map(c=>{ const v=val(c); byVal[v]=c.id; return `<option value="${esc(v)}"></option>`; }).join('');
-    $('#altNeed').value=''; $('#altUse').value=''; $('#altErr').textContent=''; dlg.showModal(); };
+{ const dlg=$('#altDlg'), byVal=COURSE_VAL;
+  const open=()=>{ $('#altNeed').value=''; $('#altUse').value=''; $('#altErr').textContent=''; dlg.showModal(); };
   document.addEventListener('click',e=>{
     if(e.target.closest('#bAltAdd')) return open();
     const d=e.target.closest('[data-custom-del]'); if(d){ S.custom.splice(+d.dataset.customDel,1); renderHeader(); commit(); }
@@ -1820,7 +1988,7 @@ function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on
 function download(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
 const stamp = () => { const d=new Date(), z=n=>String(n).padStart(2,'0'); return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate()); };
 $('#bSave').onclick=()=>{
-  const data={app:'kaist-planner',version:1,savedAt:new Date().toISOString(),state:{placed:S.placed,leave:S.leave,opts:S.opts,custom:S.custom,prog:S.prog,next:S.next,start:S.start}};
+  const data={app:'kaist-planner',version:1,savedAt:new Date().toISOString(),state:{placed:S.placed,leave:S.leave,opts:S.opts,custom:S.custom,cart:S.cart,plan:S.plan,prog:S.prog,next:S.next,start:S.start}};
   download(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}),'시간표_'+stamp()+'.json'); toast('시간표를 파일로 저장했어요');
 };
 $('#bLoad').onclick=()=>$('#fLoad').click();
@@ -1833,7 +2001,7 @@ $('#fLoad').onchange=async e=>{
     const n=fresh(); n.start=validStart(st.start)||{y:2026,s:'가을'}; buildTerms(n.start);   // 저장 파일의 시작 학기로 학기 열을 먼저 만든다
     n.placed=st.placed.filter(p=>p&&byId[p.id]&&termByKey[p.t]).map((p,i)=>Object.assign({},p,{iid:p.iid||('i'+i)}));
     n.leave=Object.assign({},st.leave&&typeof st.leave=='object'?Object.fromEntries(Object.entries(st.leave).filter(([k])=>termByKey[k])):{});
-    n.opts=Object.assign(n.opts,st.opts||{}); n.custom=cleanCustom(st.custom);
+    n.opts=Object.assign(n.opts,st.opts||{}); n.custom=cleanCustom(st.custom); n.cart=cleanCart(st.cart); n.plan=Object.assign(n.plan,st.plan&&{mode:st.plan.mode=='fast'?'fast':'even',target:Math.max(6,Math.min(MAX_CR,+st.plan.target||18))});
     const pr=st.prog||{}; n.prog={major:PROGS[pr.major]?pr.major:firstProg(),extras:(Array.isArray(pr.extras)?pr.extras:[]).filter(x=>x&&KINDS.some(k=>k.key==x.kind)&&(!x.prog||PROGS[x.prog]))};
     n.next=Math.max(+st.next||1,...n.placed.map(p=>+String(p.iid).replace(/\D/g,'')||0),...n.prog.extras.map(x=>+String(x.id).replace(/\D/g,'')||0))+1;
     const dropped=st.placed.length-n.placed.length;
