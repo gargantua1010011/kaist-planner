@@ -645,7 +645,6 @@ aside{
 #infoBody > *{break-inside:avoid}
 #info.closed{display:none}
 #listTog{display:none}
-#bSet{display:none; padding:4px 10px; font-size:12px}
 .unl-wrap{display:flex; align-items:center; gap:6px; margin:0 12px 6px; font-size:11.5px; color:var(--sub); cursor:pointer}
 .unl-wrap[hidden]{display:none}
 #asideTog{position:absolute; top:50%; left:312px; transform:translateY(-50%); z-index:15; width:16px; height:56px; padding:0; border:1px solid var(--line-strong); border-left:0; border-radius:0 8px 8px 0; background:var(--panel); color:var(--sub); font-size:13px; cursor:pointer}
@@ -956,6 +955,22 @@ footer.legend{
 .leg-help{color:var(--muted); margin-left:auto}
 
 /* ---------- Mobile Responsive ---------- */
+/* 메뉴 묶음: 넓은 화면에서는 예전 배치 그대로(display:contents), 휴대폰에서는 삼선 메뉴 안의 시트 */
+#menuPanel{display:contents}
+#menuPanel > .alts-bar{flex:0 0 100%}
+#bLegend,#bMenu,#bStat,#bNote,#termNav{display:none}
+#legendPop{position:fixed; top:52px; right:54px; z-index:60; width:min(300px,calc(100vw - 24px)); padding:12px 14px; border:1px solid var(--line-strong); border-radius:12px; background:color-mix(in srgb,var(--panel) 90%,transparent); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); box-shadow:0 10px 30px rgba(0,0,0,.22); font-size:12.5px; line-height:1.9}
+#legendPop[hidden]{display:none}
+#legendPop .lp-t{font-weight:700; margin-bottom:4px}
+#legendPop .leg-group{display:flex; flex-wrap:wrap; gap:2px 12px}
+#statDlg,#noteDlg{width:min(560px,calc(100vw - 24px)); border:1px solid var(--line-strong); border-radius:14px; background:var(--panel); color:var(--ink); padding:0; box-shadow:0 18px 50px rgba(0,0,0,.35)}
+#statDlg::backdrop,#noteDlg::backdrop{background:rgba(0,0,0,.45)}
+#statBody,#noteBody{padding:20px 20px 16px; max-height:86vh; overflow:auto}
+#statBody h2,#noteBody h2{margin:0 0 10px; font-size:16px}
+#statBody .stat-grid{display:grid; gap:8px}
+#statBody .stat-grid .meter{flex:none; min-width:0; width:100%; max-width:none}
+#statBody .nt-act,#noteBody .nt-act{display:flex; justify-content:flex-end; margin-top:14px}
+#noteBody .note-t{font-size:13px; line-height:1.6; margin:6px 0}
 @media (max-width: 820px){
   header{padding:8px 12px; gap:6px}
   .hdr-row{gap:6px 8px}
@@ -964,21 +979,49 @@ footer.legend{
   .field{flex:1; justify-content:space-between}
   .field select{max-width:130px}
   .prog-sep{display:none}
-  .hdr-actions{width:100%; justify-content:flex-start; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:2px}
-  .hdr-actions button{flex:none; white-space:nowrap}
   .sp{display:none}
   .alts-bar{gap:4px 6px; padding-top:5px}
   .alt-chip{font-size:11.5px; padding:3px 7px; width:100%}
 
-  #summary{padding:7px 12px; gap:6px; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch}
   .meter{flex:0 0 156px; min-width:156px; padding:6px 9px}
   #issues summary{padding:6px 12px}
   #issues ul{padding:4px 12px 8px}
 
-  #bSet{display:inline-flex; margin-left:auto}
-  body:not(.m-set-open) header .prog-group, body:not(.m-set-open) header .opt-check, body:not(.m-set-open) #extraBar, body:not(.m-set-open) #altsBar{display:none}
   main{position:relative}
   #asideTog{display:none}
+  /* 상단: 제목 · ⓘ · 삼선 */
+  header{padding:8px 12px; gap:0}
+  .hdr-row{flex-wrap:nowrap; gap:6px}
+  .brand{flex:1; min-width:0}
+  .brand h1{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:16px}
+  #bLegend,#bMenu{display:inline-flex; width:40px; height:40px; flex:none}
+  #menuPanel{display:none; position:fixed; left:0; right:0; bottom:0; z-index:45; background:var(--panel); border-top:1px solid var(--line); overflow:auto; padding:12px 14px 28px; flex-direction:column; gap:12px}
+  body.m-menu-open #menuPanel{display:flex}
+  #menuPanel .hdr-actions{order:1; display:flex; flex-direction:column; gap:8px; width:100%}
+  #menuPanel .hdr-actions button{width:100%; justify-content:flex-start; min-height:46px; font-size:15px; padding:0 14px; white-space:nowrap}
+  #bStat,#bNote{display:inline-flex}
+  #bSample{order:0} #bCart{order:1} #bStat{order:2} #bNote{order:3} #bLoad{order:4} #bSave{order:5} #bImg{order:6} #bHelp{order:7} #bClear{order:8} #bTheme{order:9}
+  #bTheme::after{content:'테마 변경'; margin-left:8px; font-size:15px}
+  #menuPanel .prog-group{order:2; width:100%}
+  #menuPanel .opt-check{order:3}
+  #menuPanel > #extraBar{order:4}
+  #menuPanel > #altsBar{order:5}
+  #menuPanel .sp{display:none}
+  #summary,#progNote,footer.legend{display:none}
+  /* 한 학기씩 크게 */
+  #termNav{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 12px 4px; position:sticky; top:0; z-index:6; background:var(--bg,var(--panel))}
+  #termNav button{width:52px; height:52px; font-size:26px; padding:0; border-radius:14px; flex:none}
+  #termNav button:disabled{opacity:.3}
+  #termNav .tn-t{text-align:center; line-height:1.25}
+  #termNav .tn-t b{display:block; font-size:20px}
+  #termNav .tn-t span{font-size:12px; color:var(--muted)}
+  #boardwrap{overflow-x:hidden; overflow-y:auto}
+  #grid{display:block; width:auto; min-height:0; padding:4px 12px 76px}
+  .col{width:min(100%,480px); margin:0 auto}
+  .col:not(.cur){display:none}
+  .col .h b{display:none}
+  .col .h{justify-content:flex-end; gap:8px}
+  svg#edges{display:none}
   #info{border-radius:14px 14px 0 0; max-height:46%}
   #infoBody{columns:1; padding:10px 12px 16px}
   #info:not(.closed) #infoBody{padding-bottom:16px}
@@ -987,9 +1030,7 @@ footer.legend{
   body:not(.m-list-open) aside{display:none}
   #boardwrap{width:100%}
 
-  .col{width:194px}
   .col .body{min-height:240px}
-  #grid{padding:10px 12px 64px; gap:10px}
   body{font-size:15px}
   .brand h1{font-size:16px}
   button{min-height:38px; font-size:14px}
@@ -997,7 +1038,6 @@ footer.legend{
   .field select{min-height:38px}
   .meter{flex-basis:176px; min-width:176px}
   #issues summary{font-size:14px; padding:9px 12px}
-  .col{width:min(74vw,248px)}
   .col .h b{font-size:14px}
   .card{padding:9px 24px 9px 10px}
   .card .nm{font-size:14.5px}
@@ -1052,8 +1092,10 @@ footer.legend{
       </div>
       <h1>시간표·학점 계산기</h1>
     </div>
-    <button type="button" id="bSet" class="btn-ghost" aria-expanded="false" aria-controls="extraBar">설정 ▾</button>
+    <button type="button" id="bLegend" class="btn-icon" aria-label="색과 표시 안내" aria-expanded="false" title="과목 색과 표시 안내"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg></button>
+    <button type="button" id="bMenu" class="btn-icon" aria-label="메뉴" aria-expanded="false" aria-controls="menuPanel"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 
+    <div id="menuPanel">
     <div class="prog-group" role="group" aria-label="전공 선택">
       <label class="field">주전공 <select id="pMajor"></select></label>
     </div>
@@ -1069,6 +1111,8 @@ footer.legend{
     <div class="hdr-actions">
       <button id="bSample" class="btn-primary" hidden title="저장된 시간표 계획으로 불러와요">내 계획 불러오기</button>
       <button id="bCart" class="btn-ghost" type="button" title="목표 과목을 담아 두고 학기별 추천 배치를 만들어요">목표 조합 <span id="cartN"></span></button>
+      <button id="bStat" class="btn-ghost" type="button">누적 학점 보기</button>
+      <button id="bNote" class="btn-ghost" type="button">학과 안내</button>
       <button id="bHelp" class="btn-ghost" type="button" title="사용 전 안내를 다시 봐요">안내</button>
       <button id="bSave" class="btn-ghost" type="button" title="시간표를 파일(.json)로 저장해요">파일 저장</button>
       <button id="bLoad" class="btn-ghost" type="button" title="저장한 시간표 파일을 불러와요">파일 불러오기</button>
@@ -1077,7 +1121,6 @@ footer.legend{
       <button id="bClear" class="btn-ghost">전부 비우기</button>
       <button id="bTheme" class="btn-icon" type="button" title="라이트·다크 테마 전환" aria-label="라이트·다크 테마 전환"></button>
     </div>
-  </div>
   <div class="alts-bar extra-bar" id="extraBar" aria-label="졸업 이수 형태">
     <span class="alts-title">추가 이수 형태</span>
     <span id="xChips"></span>
@@ -1089,7 +1132,10 @@ footer.legend{
     <span class="alts-title">대체 선수 인정</span>
     <span id="alts"></span>
   </div>
+    </div>
+  </div>
 </header>
+<div id="legendPop" role="note" hidden></div>
 
 <div id="summary" aria-label="졸업 요건 현황"></div>
 <div id="progNote" hidden></div>
@@ -1112,7 +1158,7 @@ footer.legend{
   </aside>
   <button type="button" id="asideTog" aria-label="과목 목록 접기·펼치기" title="과목 목록 접기·펼치기">‹</button>
   <button type="button" id="listTog" aria-expanded="false">과목 목록 ▲</button>
-  <div id="boardwrap"><div id="grid"><svg id="edges"></svg></div></div>
+  <div id="boardwrap"><div id="termNav" aria-label="학기 이동"></div><div id="grid"><svg id="edges"></svg></div></div>
   <div id="info" class="closed" role="region" aria-label="과목 세부"><div id="infoBar"><span id="infoTitle">과목 세부</span><button type="button" id="infoX" aria-label="과목 세부 닫기">✕</button></div><div id="infoBody"></div></div>
 </main>
 
@@ -1125,6 +1171,8 @@ footer.legend{
   <div class="nt-act"><button type="button" class="btn-ghost" id="altCancel">취소</button><button type="button" class="btn-primary" id="altOk">추가</button></div>
 </dialog>
 
+<dialog id="statDlg" aria-labelledby="statT"><div id="statBody"></div></dialog>
+<dialog id="noteDlg" aria-labelledby="noteT"><div id="noteBody"></div></dialog>
 <dialog id="cartDlg" aria-labelledby="cartT"><div id="cartBody"></div></dialog>
 <dialog id="planDlg" aria-labelledby="planT"><div id="planBody"></div></dialog>
 
@@ -1570,12 +1618,13 @@ function render(){
       <div class="body">${items.map(p=>cardHtml(p,an)).join('')||`<div class="empty">${t.done?'지금까지 이수한 과목':S.leave[t.key]?'휴학으로 표시된 학기':'과목을 끌어 놓으세요'}</div>`}</div>`;
     grid.appendChild(col);
   }
-  renderPalette(); renderInfo(); renderIssues(an); renderGoalDlg(); $('#cartN').textContent=S.cart.length?'('+S.cart.length+')':'';
+  renderPalette(); renderInfo(); renderIssues(an); renderGoalDlg(); renderTermNav(); if($('#statDlg').open) fillStat(); $('#cartN').textContent=S.cart.length?'('+S.cart.length+')':'';
   requestAnimationFrame(()=>drawEdges(an));
 }
 
 function drawEdges(an){
   if (!an) return;
+  if (isMobile()){ $('#edges').innerHTML=''; return; }   // 휴대폰은 한 학기씩만 보여서 화살표를 그리지 않는다
   const svg=$('#edges'), grid=$('#grid'); const g=grid.getBoundingClientRect();
   if (!g.width && !g.height) return;
   svg.setAttribute('width',grid.scrollWidth); svg.setAttribute('height',grid.scrollHeight);
@@ -1690,8 +1739,8 @@ function renderInfo(){
   h+=`<div class="info-ctrl">${c.pre.length?`<button type="button" class="btn-sm" data-goal="${c.id}">선수 경로 보기</button>`:''}${c.multi?'':`<button type="button" class="btn-sm" data-cart="${c.id}">${S.cart.includes(c.id)?'목표에서 빼기':'목표에 담기'}</button>`}</div>`;
   el.innerHTML=h; syncInfo(c.name);
   const inp=$('#crIn'); if(inp) inp.onchange=()=>{ const v=Math.max(0,Math.min(12,+inp.value||0)); p.cr=v; save(); render(); };
-  const mv=$('#mvTerm'); if(mv) mv.onchange=()=>{ move(p.iid, mv.value); commit(); };
-  const addBtn=$('#bAddTerm'); if(addBtn) addBtn.onclick=()=>{ const t=$('#addTerm').value; place(c.id,t); commit(); };
+  const mv=$('#mvTerm'); if(mv) mv.onchange=()=>{ move(p.iid, mv.value); focusTerm(mv.value); commit(); };
+  const addBtn=$('#bAddTerm'); if(addBtn) addBtn.onclick=()=>{ const t=$('#addTerm').value; place(c.id,t); focusTerm(t); commit(); };
 }
 
 
@@ -1755,7 +1804,7 @@ function renderIssues(an){
     const li=e.target.closest('li'); if(!li) return;
     const r=rows[+li.dataset.row];
     if(r.iid){
-      sel={iid:r.iid};
+      sel={iid:r.iid}; { const pp=S.placed.find(q=>q.iid==r.iid); if(pp) focusTerm(pp.t); }
       setMobileView('board');
       render();
       document.querySelector(`.card[data-iid="${r.iid}"]`)?.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
@@ -1810,7 +1859,6 @@ document.addEventListener('drop',e=>{
 });
 
 $('#listTog').onclick=()=>setMobileView(document.body.classList.contains('m-list-open')?'board':'palette');
-$('#bSet').onclick=()=>{ const o=document.body.classList.toggle('m-set-open'); $('#bSet').setAttribute('aria-expanded',o); $('#bSet').textContent=o?'설정 ▴':'설정 ▾'; };
 $('#oUnl').onchange=e=>{ UI.unl=e.target.checked?1:0; saveUI(); renderPalette(); };
 document.addEventListener('click',e=>{
   const mv=e.target.closest('button[data-mview]'); if(mv){ setMobileView(mv.dataset.mview); return; }
@@ -1818,14 +1866,16 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#infoX')){ sel=null; return render(); }
   if(e.target.closest('#asideTog')){ UI.aside=UI.aside?0:1; saveUI(); return syncAside(); }
   if(e.target.closest('[data-goal-close]')){ $('#goalDlg').close(); return; }
-  if(e.target.closest('[data-goal-fill]')){ const gp=window._gp; goalDone=[]; for(const n of [...gp.nodes,gp.goal]) if(!n.placed&&n.term){ place(n.id,n.term.key); goalDone.push({name:n.c.name,term:n.term.label}); } goalStage='done'; goal=null; return commit(); }
-  const gk=e.target.closest('[data-pick]'); if(gk){ const pc=S.placed.find(q=>q.id==gk.dataset.pick); sel=pc?{iid:pc.iid}:{cid:gk.dataset.pick}; $('#goalDlg').close(); return render(); }
+  if(e.target.closest('[data-goal-fill]')){ const gp=window._gp; goalDone=[]; for(const n of [...gp.nodes,gp.goal]) if(!n.placed&&n.term){ place(n.id,n.term.key); goalDone.push({name:n.c.name,term:n.term.label,key:n.term.key}); } goalStage='done'; goal=null; if(goalDone[0]) focusTerm(goalDone[0].key); return commit(); }
+  const gk=e.target.closest('[data-pick]'); if(gk){ const pc=S.placed.find(q=>q.id==gk.dataset.pick); sel=pc?{iid:pc.iid}:{cid:gk.dataset.pick}; if(pc) focusTerm(pc.t); $('#goalDlg').close(); return render(); }
   const x=e.target.closest('[data-x]'); if(x){ remove(+x.dataset.x); return commit(); }
   const lv=e.target.closest('[data-leave]'); if(lv){ const k=lv.dataset.leave; S.leave[k]?delete S.leave[k]:S.leave[k]=1; return commit(); }
   const card=e.target.closest('.card'); if(card){ sel={iid:+card.dataset.iid}; return render(); }
   const pi=e.target.closest('.pitem'); if(pi){ sel={cid:pi.dataset.cid}; return render(); }
   const tb=e.target.closest('[data-tab]'); if(tb){ tab=tb.dataset.tab; return syncTabs(); }
-  if (!e.target.closest('aside,#issues,header,.m-switch,#info,#goalDlg,#altDlg,#cartDlg,#planDlg,#altsBar,#asideTog')) { if(sel){ sel=null; render(); } }
+  // 누른 요소가 다시 그려져 DOM에서 빠져도 판정이 맞도록, 클릭 시작 때의 경로(composedPath)로 안쪽 클릭인지 본다
+  const inside=e.composedPath().some(n=>n.matches&&n.matches('aside,#issues,header,.m-switch,#info,#goalDlg,#altDlg,#cartDlg,#planDlg,#statDlg,#noteDlg,#altsBar,#asideTog,#legendPop'));
+  if (!inside) { if(sel){ sel=null; render(); } }
 });
 document.addEventListener('keydown',e=>{
   if (e.key=='Escape' && sel){ sel=null; render(); return; }
@@ -1910,6 +1960,44 @@ if (MY.plan) { $('#bSample').hidden=false; $('#bSample').onclick=()=>{
 // 과목 검색 목록(대체 선수·목표 장바구니가 같이 쓴다): 입력창에서 "이름 · 코드"를 골라야 과목으로 인정한다
 const COURSE_VAL={}; (()=>{ const dl=document.createElement('datalist'); dl.id='courseList'; dl.innerHTML=ALL.map(c=>{ const v=c.name+' · '+c.id; COURSE_VAL[v]=c.id; return `<option value="${esc(v)}"></option>`; }).join(''); document.body.appendChild(dl); })();
 
+
+// ---------- 휴대폰 화면: 한 학기씩, 삼선 메뉴, ⓘ 안내 ----------
+const mobileMQ=window.matchMedia('(max-width: 820px)');
+function isMobile(){ return mobileMQ.matches; }
+let curKey=null;
+function ensureCur(){ const L=visibleTerms(); if(!L.some(t=>t.key==curKey)) curKey=(L.find(t=>!t.done)||L[0]).key; return L; }
+function focusTerm(k){ if(termByKey[k]) curKey=k; }
+function renderTermNav(){
+  const L=ensureCur(), i=L.findIndex(t=>t.key==curKey), t=L[i];
+  $('#termNav').innerHTML=`<button type="button" data-tnav="-1"${i<=0?' disabled':''} aria-label="이전 학기">‹</button><div class="tn-t"><b>${esc(t.label)}</b><span>${i+1} / ${L.length}</span></div><button type="button" data-tnav="1"${i>=L.length-1?' disabled':''} aria-label="다음 학기">›</button>`;
+  document.querySelectorAll('.col').forEach(c=>c.classList.toggle('cur',c.dataset.term==curKey));
+}
+function stepTerm(d){ const L=ensureCur(), i=L.findIndex(t=>t.key==curKey)+d; if(L[i]){ curKey=L[i].key; renderTermNav(); const bw=$('#boardwrap'); if(bw) bw.scrollTop=0; } }
+function menuToggle(open){
+  const o=open==null?!document.body.classList.contains('m-menu-open'):open;
+  document.body.classList.toggle('m-menu-open',o); $('#bMenu').setAttribute('aria-expanded',o);
+  if(o) $('#menuPanel').style.top=Math.round($('header').getBoundingClientRect().bottom)+'px';
+}
+function fillStat(){ $('#statBody').innerHTML='<h2 id="statT">졸업 요건 현황 (누적 학점)</h2><div class="stat-grid">'+$('#summary').innerHTML+'</div><div class="nt-act"><button type="button" class="btn-primary" data-dlg-close="statDlg">닫기</button></div>'; }
+function fillNote(){ const n=selProgs().map(p=>p.notice?`<div class="note-t"><b>${esc(p.label)}</b> ${esc(p.notice)}</div>`:'').join('')||'<div class="note-t">표시할 학과 안내가 없어요.</div>'; $('#noteBody').innerHTML='<h2 id="noteT">학과 안내</h2>'+n+'<div class="nt-act"><button type="button" class="btn-primary" data-dlg-close="noteDlg">닫기</button></div>'; }
+$('#legendPop').innerHTML='<div class="lp-t">과목 색과 표시</div>'+[...document.querySelectorAll('footer.legend .leg-group')].map(g=>g.outerHTML).join('');
+document.addEventListener('click',e=>{
+  if(e.target.closest('#bMenu')) return menuToggle();
+  const mb=e.target.closest('#menuPanel .hdr-actions button'); if(mb&&isMobile()&&mb.id!='bTheme') menuToggle(false);
+  if(e.target.closest('#bLegend')){ const pop=$('#legendPop'); pop.hidden=!pop.hidden; $('#bLegend').setAttribute('aria-expanded',!pop.hidden); return; }
+  if(!e.target.closest('#legendPop')){ $('#legendPop').hidden=true; $('#bLegend').setAttribute('aria-expanded','false'); }
+  if(e.target.closest('#bStat')){ fillStat(); $('#statDlg').showModal(); return; }
+  if(e.target.closest('#bNote')){ fillNote(); $('#noteDlg').showModal(); return; }
+  const dc=e.target.closest('[data-dlg-close]'); if(dc){ $('#'+dc.dataset.dlgClose).close(); return; }
+  const tn=e.target.closest('[data-tnav]'); if(tn){ stepTerm(+tn.dataset.tnav); return; }
+});
+for(const id of ['statDlg','noteDlg']){ const d=$('#'+id); d.addEventListener('click',e=>{ if(e.target===d) d.close(); }); }
+document.addEventListener('keydown',e=>{ if(e.key=='Escape'){ $('#legendPop').hidden=true; if(document.body.classList.contains('m-menu-open')) menuToggle(false); } });
+mobileMQ.addEventListener('change',()=>{ menuToggle(false); render(); });
+{ let sx=0, sy=0;   // 좌우로 밀어 학기 이동
+  const bw=$('#boardwrap');
+  bw.addEventListener('touchstart',e=>{ const t=e.touches[0]; sx=t.clientX; sy=t.clientY; },{passive:true});
+  bw.addEventListener('touchend',e=>{ if(!isMobile()||e.target.closest('input,select,button')) return; const t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy; if(Math.abs(dx)>70&&Math.abs(dy)<45) stepTerm(dx<0?1:-1); },{passive:true}); }
 // ---------- 목표 장바구니·조합하기 ----------
 { const cd=$('#cartDlg'), pd=$('#planDlg'); let res=null, stage='preview';
   const nm=id=>byId[id].name;
@@ -1958,7 +2046,7 @@ const COURSE_VAL={}; (()=>{ const dl=document.createElement('datalist'); dl.id='
     if(e.target.closest('#cartRun')){ res=planGoals(S.cart,{mode:S.plan.mode,target:S.plan.target,max:MAX_CR}); stage='preview'; cd.close(); renderPlan(); pd.showModal(); return; }
     if(e.target.closest('[data-plan-back]')){ pd.close(); openCart(); return; }
     if(e.target.closest('[data-plan-close]')){ pd.close(); return; }
-    if(e.target.closest('[data-plan-apply]')){ for(const a of res.assign) place(a.id,a.termKey); S.cart=[]; stage='done'; save(); commit(); renderPlan(); return; }
+    if(e.target.closest('[data-plan-apply]')){ for(const a of res.assign) place(a.id,a.termKey); if(res.assign[0]) focusTerm(res.assign[0].termKey); S.cart=[]; stage='done'; save(); commit(); renderPlan(); return; }
   });
   document.addEventListener('change',e=>{
     if(e.target.name=='cmode'){ S.plan.mode=e.target.value=='fast'?'fast':'even'; save(); }
