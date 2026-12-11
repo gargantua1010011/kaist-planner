@@ -69,6 +69,6 @@
   {"id":"BS49906","code":"BS.49906","name":"생명과학특강VI","cat":"bs","kind":"전공선택","sem":[],"off":true,"pre":[],"cr":3},
   {"id":"BS91000","code":"BS.91000","name":"졸업연구","cat":"bs","kind":"연구","sem":[],"off":true,"pre":[],"cr":3},
   {"id":"BS93000","code":"BS.93000","name":"세미나","cat":"bs","kind":"연구","sem":[],"off":true,"pre":[],"cr":1},
-  {"id":"BS40053","code":"BS.40053","name":"생리학","cat":"bs","kind":"전공선택","sem":["봄"],"off":true,"pre":[],"cr":3,"est":1}
+  {"id":"BS40053","code":"BS.40053","name":"생리학","cat":"bs","kind":"전공선택","sem":["봄"],"off":true,"pre":[],"cr":3}
   ]
 };

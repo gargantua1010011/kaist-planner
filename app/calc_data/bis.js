@@ -66,6 +66,6 @@
   {"id":"BiS48001","code":"BiS.48001","name":"바이오 의료 응용 집단지성","cat":"bis","kind":"전공선택","sem":["가을"],"off":true,"pre":[],"cr":3},
   {"id":"BiS91000","code":"BiS.91000","name":"졸업연구","cat":"bis","kind":"연구","sem":[],"off":true,"pre":[],"cr":3},
   {"id":"BiS93000","code":"BiS.93000","name":"세미나","cat":"bis","kind":"연구","sem":[],"off":true,"pre":[],"cr":1,"multi":1},
-  {"id":"BiS91100","code":"BiS.91100","name":"개별연구","cat":"bis","kind":"연구","sem":[],"off":true,"pre":[],"cr":1,"est":1}
+  {"id":"BiS91100","code":"BiS.91100","name":"개별연구","cat":"bis","kind":"연구","sem":[],"off":true,"pre":[],"cr":1}
   ]
 };

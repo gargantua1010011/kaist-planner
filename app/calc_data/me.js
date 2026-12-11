@@ -68,7 +68,7 @@
   {"id":"ME40060","code":"ME.40060","name":"자동제어","cat":"me","kind":"전공선택","sem":["봄","가을"],"off":true,"pre":[],"cr":3,"either":1,"rec":["ME30061"]},
   {"id":"ME40061","code":"ME.40061","name":"연료전지의 이해","cat":"me","kind":"전공선택","sem":["봄"],"off":true,"pre":[],"cr":3,"rec":["ME30011"]},
   {"id":"ME40075","code":"ME.40075","name":"기계공학과 응용수학","cat":"me","kind":"전공선택","sem":["가을"],"off":true,"pre":[],"cr":3},
-  {"id":"ME40076","code":"ME.40076","name":"탄소중립 에너지동력공학","cat":"me","kind":"전공선택","sem":[],"off":true,"pre":[],"cr":3,"est":1},
+  {"id":"ME40076","code":"ME.40076","name":"탄소중립 에너지동력공학","cat":"me","kind":"전공선택","sem":[],"off":true,"pre":[],"cr":3},
   {"id":"ME40080","code":"ME.40080","name":"바이오메디컬광학개론","cat":"me","kind":"전공선택","sem":["봄"],"off":true,"pre":[],"cr":3},
   {"id":"ME40081","code":"ME.40081","name":"전자기 및 광학개론","cat":"me","kind":"전공선택","sem":["가을"],"off":true,"pre":[],"cr":3},
   {"id":"ME40084","code":"ME.40084","name":"인체의 구조와 거동","cat":"me","kind":"전공선택","sem":["가을"],"off":true,"pre":[],"cr":3},
