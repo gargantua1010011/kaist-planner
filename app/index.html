@@ -1461,6 +1461,7 @@ const $ = s=>document.querySelector(s);
 const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let tab=firstProg(), query='', sel=null; // sel = {iid} | {cid}
 const crOf = p => p.cr ?? byId[p.id].cr;
+const nameOf = p => (byId[p.id].multi && p.name) || byId[p.id].name;   // 여러 번 놓는 과목(인문사회·자유선택 등)은 놓은 과목마다 이름을 직접 적을 수 있다
 const idxOf = p => termByKey[p.t].idx;
 const semTxt = c => isProg(c) ? (!c.off?'개설표에 없음':c.either?'봄 또는 가을':c.sem.length==2?'봄·가을':c.sem[0]||'') : '';
 
@@ -1770,9 +1771,9 @@ function cardHtml(p,an){
     : (r.warns.length ? '<span class="flg warn">● 확인</span>' : '');
   const deptTag = isProg(c) && PROGS[c.cat] ? `<span class="dtag">${esc(PROGS[c.cat].label)}</span>` : '';
   return `<div class="${cls.join(' ')}" draggable="true" data-iid="${p.iid}" style="--kc:${km.color}" title="${esc(tip)}">
-    <div class="nm">${esc(c.name)}</div>
+    <div class="nm">${esc(nameOf(p))}</div>
     <div class="mt"><span>${crOf(p)}학점</span><span class="ktag">${km.tag}</span>${deptTag}${flag}</div>${relHtml(p)}
-    <button class="x" data-x="${p.iid}" title="빼기" aria-label="${esc(c.name)} 빼기">✕</button></div>`;
+    <button class="x" data-x="${p.iid}" title="빼기" aria-label="${esc(nameOf(p))} 빼기">✕</button></div>`;
 }
 
 function render(){
@@ -1865,7 +1866,7 @@ function renderInfo(){
   const availTerms = visibleTerms().filter(t=>!S.leave[t.key] && (offered(c,t) || (p&&t.key==p.t)));   // 열리지 않는 학기는 목록에서 뺀다(지금 놓인 학기는 남긴다)
   const km = kindMeta(c);
 
-  let h=`<div class="info-hd"><b>${esc(c.name)}</b></div>`;
+  let h=`<div class="info-hd"><b>${esc(p?nameOf(p):c.name)}</b></div>`;
   h+=`<div class="info-badges">`;
   h+=`<span class="ibadge">${esc(c.code||c.id)}</span>`;
   h+=`<span class="ibadge" style="--kc:${km.color}"><span class="kdot"></span>${esc(c.kind)}</span>`;
@@ -1889,6 +1890,7 @@ function renderInfo(){
 
   if (p){
     const r=window._an.res[p.iid];
+    if (c.multi) h+=`<div class="info-ctrl"><label style="flex:1;min-width:0">과목명 <input type="text" id="nmIn" maxlength="40" value="${esc(p.name||'')}" placeholder="${esc(c.name)}" style="width:100%"></label></div>`;
     h+=`<div class="info-ctrl">
       <label>학점 <input type="number" id="crIn" min="0" max="12" step="1" value="${crOf(p)}"></label>
       ${c.est&&p.cr==null?'<span style="color:var(--muted);font-size:11px">(추정값)</span>':''}
@@ -1910,7 +1912,8 @@ function renderInfo(){
     </div>`;
   }
   h+=`<div class="info-ctrl">${c.pre.length?`<button type="button" class="btn-sm" data-goal="${c.id}">선수 경로 보기</button>`:''}${c.multi?'':`<button type="button" class="btn-sm" data-cart="${c.id}">${S.cart.includes(c.id)?'목표에서 빼기':'목표에 담기'}</button>`}</div>`;
-  el.innerHTML=h; syncInfo(c.name);
+  el.innerHTML=h; syncInfo(p?nameOf(p):c.name);
+  const nin=$('#nmIn'); if(nin) nin.onchange=()=>{ const v=nin.value.trim().slice(0,40); if(v&&v!==c.name) p.name=v; else delete p.name; save(); render(); };
   const inp=$('#crIn'); if(inp) inp.onchange=()=>{ const v=Math.max(0,Math.min(12,+inp.value||0)); p.cr=v; save(); render(); };
   
   const addBtn=$('#bAddTerm'); if(addBtn) addBtn.onclick=()=>{ const t=$('#addTerm').dataset.value; place(c.id,t); focusTerm(t); commit(); };
@@ -2327,7 +2330,7 @@ mobileMQ.addEventListener('change',()=>{ menuToggle(false); render(); });
     const added=new Map(); for(const a of r.assign) (added.get(a.termKey)||added.set(a.termKey,[]).get(a.termKey)).push(a);
     const cols=r.slots.filter(t=>S.placed.some(p=>p.t==t.key)||added.has(t.key));
     const crOfTerm=k=>S.placed.filter(p=>p.t==k).reduce((a,p)=>a+crOf(p),0)+(added.get(k)||[]).reduce((a,x)=>a+x.cr,0);
-    return `<div class="pv">${cols.map(t=>{ const old=S.placed.filter(p=>p.t==t.key).map(p=>`<div class="pv-c old">${esc(nm(p.id))}<small>${crOf(p)}학점 · 기존</small></div>`).join(''), nw=(added.get(t.key)||[]).map(a=>`<div class="pv-c new">${esc(a.name)}<small>${a.cr}학점 · ${esc(a.why)}<br>${esc(a.note)}</small></div>`).join('');
+    return `<div class="pv">${cols.map(t=>{ const old=S.placed.filter(p=>p.t==t.key).map(p=>`<div class="pv-c old">${esc(nameOf(p))}<small>${crOf(p)}학점 · 기존</small></div>`).join(''), nw=(added.get(t.key)||[]).map(a=>`<div class="pv-c new">${esc(a.name)}<small>${a.cr}학점 · ${esc(a.why)}<br>${esc(a.note)}</small></div>`).join('');
       return `<div class="pv-col"><div class="pv-h">${esc(t.label)}<span>${crOfTerm(t.key)}/${MAX_CR}</span></div>${old}${nw}</div>`; }).join('')}</div>`;
   }
   function renderPlan(){
@@ -2392,7 +2395,7 @@ $('#fLoad').onchange=async e=>{
     if (!d || d.app!='kaist-planner' || !st || !Array.isArray(st.placed)) throw new Error('형식');
     try{ localStorage.setItem(KEY+'-backup',JSON.stringify(S)); }catch(_){}                  // 덮어쓰기 전 현재 상태를 브라우저에 백업
     const n=fresh(); n.start=validStart(st.start)||{y:2026,s:'가을'}; buildTerms(n.start);   // 저장 파일의 시작 학기로 학기 열을 먼저 만든다
-    n.placed=st.placed.filter(p=>p&&byId[p.id]&&termByKey[p.t]).map((p,i)=>Object.assign({},p,{iid:p.iid||('i'+i)}));
+    n.placed=st.placed.filter(p=>p&&byId[p.id]&&termByKey[p.t]).map((p,i)=>Object.assign({},p,{iid:p.iid||('i'+i)},typeof p.name=='string'?{name:p.name.slice(0,40)}:{}));
     n.leave=Object.assign({},st.leave&&typeof st.leave=='object'?Object.fromEntries(Object.entries(st.leave).filter(([k])=>termByKey[k])):{});
     n.opts=Object.assign(n.opts,st.opts||{}); n.custom=cleanCustom(st.custom); n.cart=cleanCart(st.cart); n.plan=Object.assign(n.plan,st.plan&&{mode:st.plan.mode=='fast'?'fast':'even',target:Math.max(6,Math.min(MAX_CR,+st.plan.target||18))});
     const pr=st.prog||{}; n.prog={major:PROGS[pr.major]?pr.major:firstProg(),extras:(Array.isArray(pr.extras)?pr.extras:[]).filter(x=>x&&KINDS.some(k=>k.key==x.kind)&&(!x.prog||PROGS[x.prog]))};
@@ -2410,7 +2413,7 @@ function exportImage(){
   const SC=2, W=224, G=14, PAD=24, PER=Math.min(5,cols.length), FONT='"KPKR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",'+(getComputedStyle(document.body).fontFamily||'sans-serif');   // 캔버스는 한글 글꼴을 따로 못 골라 "을"이 자모로 깨질 수 있어 시스템 한글 글꼴을 앞에 두고 lang을 ko로 지정
   const meas=document.createElement('canvas').getContext('2d'); try{ meas.lang='ko'; }catch(_){} meas.font='600 13px '+FONT;
   const wrap=(ctx,txt,maxW)=>{ const out=[]; let line=''; for(const ch of String(txt)){ if(ctx.measureText(line+ch).width>maxW&&line){ out.push(line); line=ch; } else line+=ch; } if(line) out.push(line); return out; };
-  const cardsOf=t=>S.placed.filter(p=>p.t==t.key).map(p=>{ const c=byId[p.id], km=kindMeta(c); const lines=wrap(meas,c.name,W-28);
+  const cardsOf=t=>S.placed.filter(p=>p.t==t.key).map(p=>{ const c=byId[p.id], km=kindMeta(c); const lines=wrap(meas,nameOf(p),W-28);
     const sub=crOf(p)+'학점 · '+km.tag+(isProg(c)&&PROGS[c.cat]?' · '+PROGS[c.cat].label:'');
     return {lines,sub,color:km.color.startsWith('var(')?v(km.color.slice(4,-1)):km.color,h:lines.length*17+36}; });
   const rows=[]; for(let i=0;i<cols.length;i+=PER) rows.push(cols.slice(i,i+PER));
