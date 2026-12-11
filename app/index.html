@@ -732,6 +732,17 @@ aside{
 .ksel-l li:hover,.ksel-l li:active{background:var(--surface-hover)}
 .ksel-l li.on{font-weight:700; background:var(--surface)}
 .ksel-l li.on::after{content:'✓'; color:var(--edge-hl)}
+.ksel.ksel-n{flex:none; min-width:0; width:auto; display:inline-block}
+.ksel-native{position:absolute; opacity:0; pointer-events:none; width:1px; height:1px; margin:0; padding:0; border:0}
+.ksel.ksel-n .ksel-b{width:auto; min-width:64px; min-height:28px; padding:3px 8px; font-size:12.5px; font-weight:600; gap:8px; border-radius:6px; border-color:var(--line)}
+.ksel.ksel-n .ksel-b:hover{border-color:var(--muted)}
+.ksel.ksel-n .ksel-b:disabled{opacity:.5; cursor:default}
+.combo-l{overflow-x:hidden}
+.combo-l li{min-width:0}
+.combo-l li span{min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.combo-l li em{font-style:normal; color:var(--muted); font-size:11.5px; flex:none; white-space:nowrap}
+.combo-l li.act{background:var(--surface-hover)}
+.combo-l li.more{color:var(--muted); font-size:12px; cursor:default; white-space:normal}
 .ksel-l::-webkit-scrollbar{width:8px}
 .ksel-l::-webkit-scrollbar-thumb{background:var(--line-strong); border-radius:8px}
 .info-ctrl .btn-sm{padding:4px 9px; font-size:12px}
@@ -977,8 +988,12 @@ footer.legend{
 #legendPop[hidden]{display:none}
 #legendPop .lp-t{font-weight:700; margin-bottom:4px}
 #legendPop .leg-group{display:flex; flex-wrap:wrap; gap:2px 12px}
-#statDlg,#noteDlg{width:min(560px,calc(100vw - 24px)); border:1px solid var(--line-strong); border-radius:14px; background:var(--panel); color:var(--ink); padding:0; box-shadow:0 18px 50px rgba(0,0,0,.35)}
-#statDlg::backdrop,#noteDlg::backdrop{background:rgba(0,0,0,.45)}
+#startDlg,#statDlg,#noteDlg{width:min(560px,calc(100vw - 24px)); border:1px solid var(--line-strong); border-radius:14px; background:var(--panel); color:var(--ink); padding:0; box-shadow:0 18px 50px rgba(0,0,0,.35)}
+#startDlg::backdrop,#statDlg::backdrop,#noteDlg::backdrop{background:rgba(0,0,0,.45)}
+#startBody{padding:20px 20px 16px; max-height:86vh; overflow:auto}
+#startBody h2{margin:0 0 8px; font-size:16px}
+#startBody .nt-act{display:flex; justify-content:flex-end; gap:6px; margin-top:14px; flex-wrap:wrap}
+#startBody ul{margin:6px 0; padding-left:18px; font-size:13px; line-height:1.6}
 #statBody,#noteBody{padding:20px 20px 16px; max-height:86vh; overflow:auto}
 #statBody h2,#noteBody h2{margin:0 0 10px; font-size:16px}
 #statBody .stat-grid{display:grid; gap:8px}
@@ -1022,6 +1037,11 @@ footer.legend{
   #menuPanel > #extraBar{order:4}
   #menuPanel > #altsBar{order:5}
   #menuPanel .alts-bar .field select{min-height:40px}
+  #menuPanel .alts-bar{flex-wrap:wrap}
+  #menuPanel .alts-bar .field{flex:1 1 150px; min-width:0}
+  #menuPanel .alts-bar .ksel.ksel-n{max-width:100%}
+  #menuPanel .alts-bar .ksel-b{max-width:100%}
+  #menuPanel .alts-bar > .btn-ghost{flex:none}
   #menuPanel .sp{display:none}
   #summary,#progNote,footer.legend{display:none}
   /* 한 학기씩 크게: 가운데는 크게, 양옆 학기는 작게 비치고 밀면 한 학기씩 멈춘다 */
@@ -1035,7 +1055,8 @@ footer.legend{
   #grid{display:flex; flex:1; min-height:0; width:auto; padding:6px 11% 10px; gap:10px; align-items:stretch; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; scrollbar-width:none}
   #grid::-webkit-scrollbar{display:none}
   .col{flex:0 0 78%; min-width:0; max-width:78%; width:auto; margin:0; scroll-snap-align:center; scroll-snap-stop:always; height:100%; min-height:0; transform:scale(var(--s,.86)); opacity:var(--o,.55); transform-origin:center center; will-change:transform}
-  .col .body{overflow-y:auto; min-height:0; overscroll-behavior:contain; -webkit-overflow-scrolling:touch}
+  .col .body{overflow-y:auto; overflow-x:hidden; min-height:0; overscroll-behavior-y:contain; overscroll-behavior-x:auto; touch-action:pan-x pan-y; -webkit-overflow-scrolling:touch}   /* 가로 밀기는 바깥 캐러셀로 넘기고, 세로만 안쪽에서 막는다 */
+  .card, .card *{touch-action:pan-x pan-y}
   .col .h b{display:none}
   .col .h{justify-content:flex-end; gap:8px}
   svg#edges{display:none}
@@ -1090,6 +1111,8 @@ footer.legend{
   .info-sub{font-size:12.5px}
   #info input[type=number]{width:64px; font-size:15px; min-height:38px}
   .ksel-b{font-size:14px; min-height:40px}
+  .ksel.ksel-n .ksel-b{min-height:40px; font-size:14px; padding:6px 12px}
+  #menuPanel .prog-group .field{flex:1; justify-content:space-between}
   .ksel-l li{padding:12px 14px; font-size:15px}
   .btn-sm{min-height:36px; font-size:13.5px}
   .goal-l li{font-size:14px; padding:5px 0}
@@ -1201,12 +1224,13 @@ footer.legend{
 <dialog id="altDlg" aria-labelledby="altT">
   <h2 id="altT">대체 선수 직접 추가</h2>
   <p class="goal-sum">학과나 담당 교수에게 인정받은 대체 과목을 직접 넣을 수 있어요. 이 규칙은 내 브라우저와 저장 파일에만 남고, 인정 여부는 꼭 직접 확인해야 해요.</p>
-  <label class="alt-f">선수과목으로 요구되는 과목<input id="altNeed" list="courseList" placeholder="과목 이름이나 코드를 입력하고 목록에서 고르세요" autocomplete="off"></label>
-  <label class="alt-f">대신 인정할 과목<input id="altUse" list="courseList" placeholder="과목 이름이나 코드를 입력하고 목록에서 고르세요" autocomplete="off"></label>
+  <label class="alt-f">선수과목으로 요구되는 과목<input id="altNeed" class="combo-in" data-up="1" placeholder="과목 이름이나 코드를 입력하고 목록에서 고르세요" autocomplete="off"></label>
+  <label class="alt-f">대신 인정할 과목<input id="altUse" class="combo-in" placeholder="과목 이름이나 코드를 입력하고 목록에서 고르세요" autocomplete="off"></label>
   <div class="alt-err" id="altErr"></div>
   <div class="nt-act"><button type="button" class="btn-ghost" id="altCancel">취소</button><button type="button" class="btn-primary" id="altOk">추가</button></div>
 </dialog>
 
+<dialog id="startDlg" aria-labelledby="startT"><div id="startBody"></div></dialog>
 <dialog id="statDlg" aria-labelledby="statT"><div id="statBody"></div></dialog>
 <dialog id="noteDlg" aria-labelledby="noteT"><div id="noteBody"></div></dialog>
 <dialog id="cartDlg" aria-labelledby="cartT"><div id="cartBody"></div></dialog>
@@ -1673,7 +1697,8 @@ function render(){
       <div class="body">${items.map(p=>cardHtml(p,an)).join('')||`<div class="empty">${t.done?'지금까지 이수한 과목':S.leave[t.key]?'휴학으로 표시된 학기':'과목을 끌어 놓으세요'}</div>`}</div>`;
     grid.appendChild(col);
   }
-  renderPalette(); renderInfo(); renderIssues(an); renderGoalDlg(); renderTermNav(); { const cb=document.querySelector('.col.cur .body'); if(cb&&keepTop) cb.scrollTop=keepTop; } if($('#statDlg').open) fillStat(); $('#cartN').textContent=S.cart.length?'('+S.cart.length+')':'';
+  renderPalette(); renderInfo(); renderIssues(an); renderGoalDlg(); if(isMobile()) document.querySelectorAll('.card').forEach(c=>c.setAttribute('draggable','false'));   // 휴대폰은 끌기 대신 목록으로 이동
+  renderTermNav(); { const cb=document.querySelector('.col.cur .body'); if(cb&&keepTop) cb.scrollTop=keepTop; } if($('#statDlg').open) fillStat(); $('#cartN').textContent=S.cart.length?'('+S.cart.length+')':'';
   requestAnimationFrame(()=>{ drawEdges(an); drawMEdges(); });
 }
 
@@ -1929,7 +1954,7 @@ document.addEventListener('click',e=>{
   const pi=e.target.closest('.pitem'); if(pi){ sel={cid:pi.dataset.cid}; return render(); }
   const tb=e.target.closest('[data-tab]'); if(tb){ tab=tb.dataset.tab; return syncTabs(); }
   // 누른 요소가 다시 그려져 DOM에서 빠져도 판정이 맞도록, 클릭 시작 때의 경로(composedPath)로 안쪽 클릭인지 본다
-  const inside=e.composedPath().some(n=>n.matches&&n.matches('aside,#issues,header,.m-switch,#info,#goalDlg,#altDlg,#cartDlg,#planDlg,#statDlg,#noteDlg,#altsBar,#asideTog,#legendPop'));
+  const inside=e.composedPath().some(n=>n.matches&&n.matches('aside,#issues,header,.m-switch,#info,#goalDlg,#altDlg,#cartDlg,#planDlg,#startDlg,#statDlg,#noteDlg,#altsBar,#asideTog,#legendPop'));
   if (!inside) { if(sel){ sel=null; render(); } }
 });
 document.addEventListener('keydown',e=>{
@@ -1978,8 +2003,34 @@ function setStart(st){
   sel=null; renderHeader(); syncTabs(); commit();
 }
 const _ordKey = k => { const m=/^(\d+)-(봄|여름|가을|겨울)$/.exec(k); return m? (+m[1])*10+['봄','여름','가을','겨울'].indexOf(m[2]) : -1; };
-$('#sYear').onchange=()=>setStart({y:+$('#sYear').value,s:S.start.s});
-$('#sSeason').onchange=()=>setStart({y:S.start.y,s:$('#sSeason').value});
+// 시작 학기를 바꾸면 학기 열이 새로 만들어진다: 새 시작보다 앞 학기의 과목은 "이미 들은 과목"으로, 끝(시작+6년 봄)보다 뒤는 마지막 학기로 모이고, 시작을 되돌려도 원래 학기로 돌아오지 않는다. 그래서 바뀌는 과목이 있으면 먼저 경고한다.
+function termKeysFor(st){ const keys=new Set(), order=['봄','여름','가을','겨울']; for(let y=st.y;y<=st.y+6;y++) for(const q of order){ if(y==st.y&&order.indexOf(q)<order.indexOf(st.s)) continue; if(y==st.y+6&&q!='봄') continue; keys.add(y+'-'+q); } return keys; }
+function startImpact(st){
+  const keys=termKeysFor(st), first=_ordKey([...keys][0]); let toDone=[], toLast=[];
+  for(const p of S.placed){ if(p.t=='done'||keys.has(p.t)) continue; (_ordKey(p.t)<first?toDone:toLast).push(byId[p.id].name+' ('+(termByKey[p.t]?termByKey[p.t].label:p.t)+')'); }
+  const lostLeave=Object.keys(S.leave).filter(k=>!keys.has(k)).length;
+  return {toDone,toLast,lostLeave,last:[...keys].pop()};
+}
+function tryStart(st){
+  const im=startImpact(st), n=im.toDone.length+im.toLast.length+im.lostLeave;
+  if(!n){ setStart(st); return; }
+  const list=(arr,t)=>arr.length?`<li><b>${arr.length}과목</b>이 ${t}: ${arr.slice(0,6).map(esc).join(', ')}${arr.length>6?` 외 ${arr.length-6}개`:''}</li>`:'';
+  $('#startBody').innerHTML=`<h2 id="startT">시작 학기를 바꾸면 계획이 달라져요</h2>
+    <div class="goal-sum">${st.y}년 ${st.s}학기부터로 바꾸면 학기 칸이 새로 만들어져서, 아래 과목이 원래 학기를 잃어요. <b>시작 학기를 다시 되돌려도 원래 학기로 돌아오지 않아요.</b></div>
+    <ul>${list(im.toDone,'"이미 들은 과목"으로 모여요')}${list(im.toLast,`마지막 학기(${im.last.replace('-',' ')})로 모여요`)}${im.lostLeave?`<li>휴학으로 표시한 학기 <b>${im.lostLeave}개</b>가 사라져요</li>`:''}</ul>
+    <div class="goal-sum">바꾸기 전에 "파일 저장"으로 지금 계획을 내려받아 두면 안전해요. 바꾸면 이전 상태는 이 브라우저에 한 번 백업해 둬요.</div>
+    <div class="nt-act"><button type="button" class="btn-ghost" data-start-cancel>취소</button><button type="button" class="btn-ghost" data-start-save>먼저 파일 저장</button><button type="button" class="btn-primary" data-start-ok>그래도 바꾸기</button></div>`;
+  window._pendingStart=st; $('#startDlg').showModal();
+}
+$('#startDlg').addEventListener('close',()=>{ if(window._pendingStart){ window._pendingStart=null; renderHeader(); } });   // 취소·닫기: 선택을 원래대로 돌린다
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-start-cancel]')){ $('#startDlg').close(); return; }
+  if(e.target.closest('[data-start-save]')){ $('#bSave').click(); return; }
+  if(e.target.closest('[data-start-ok]')){ const st=window._pendingStart; window._pendingStart=null; try{ localStorage.setItem(KEY+'-backup',JSON.stringify(S)); }catch(_){} $('#startDlg').close(); setStart(st); toast('시작 학기를 바꿨어요 · 이전 상태는 브라우저에 백업했어요'); }
+});
+$('#startDlg').addEventListener('click',e=>{ if(e.target===$('#startDlg')) $('#startDlg').close(); });
+$('#sYear').onchange=()=>tryStart({y:+$('#sYear').value,s:S.start.s});
+$('#sSeason').onchange=()=>tryStart({y:S.start.y,s:$('#sSeason').value});
 $('#pMajor').onchange=e=>{ S.prog.major=e.target.value; S.prog.extras=S.prog.extras.filter(x=>x.prog!=S.prog.major); renderHeader(); syncTabs(); commit(); };
 $('#xKind').onchange=()=>renderHeader();
 $('#xAdd').onclick=()=>{
@@ -2013,7 +2064,36 @@ if (MY.plan) { $('#bSample').hidden=false; $('#bSample').onclick=()=>{
   sel=null; commit();
 }; }
 // 과목 검색 목록(대체 선수·목표 장바구니가 같이 쓴다): 입력창에서 "이름 · 코드"를 골라야 과목으로 인정한다
-const COURSE_VAL={}; (()=>{ const dl=document.createElement('datalist'); dl.id='courseList'; dl.innerHTML=ALL.map(c=>{ const v=c.name+' · '+c.id; COURSE_VAL[v]=c.id; return `<option value="${esc(v)}"></option>`; }).join(''); document.body.appendChild(dl); })();
+const COURSE_VAL={}; for(const c of ALL) COURSE_VAL[c.name+' · '+c.id]=c.id;
+{ // 입력하면서 고르는 과목 목록: 기본 자동완성 대신 테마에 맞는 스크롤 목록
+  let list=null, inp=null, act=-1; const norm=t=>String(t||'').toLowerCase().replace(/\s+/g,'');
+  const close=()=>{ if(list) list.hidden=true; act=-1; };
+  function open(el){
+    inp=el; if(!list){ list=document.createElement('ul'); list.id='comboList'; list.className='ksel-l combo-l'; list.setAttribute('role','listbox'); list.hidden=true; }
+    const host=el.closest('dialog')||document.body; if(list.parentNode!==host) host.appendChild(list);
+    const q=norm(el.value.split(' · ')[0]);
+    const hit=ALL.filter(c=>!q||norm(c.name).includes(q)||norm(c.id).includes(q)||norm(codeOf(c)||'').includes(q)||norm(c.x||'').includes(q));
+    hit.sort((a,b)=>(norm(a.name).startsWith(q)?0:1)-(norm(b.name).startsWith(q)?0:1)||(a.name<b.name?-1:1));
+    const rows=hit.slice(0,50);
+    list.innerHTML=rows.length?rows.map(c=>`<li role="option" data-v="${esc(c.name+' · '+c.id)}"><span>${esc(c.name)}</span><em>${esc([codeOf(c)||c.id,PROGS[c.cat]?PROGS[c.cat].label:''].filter(Boolean).join(' · '))}</em></li>`).join('')+(hit.length>50?`<li class="more" aria-disabled="true">…외 ${hit.length-50}개, 더 입력해서 좁혀 보세요</li>`:''):'<li class="more" aria-disabled="true">맞는 과목이 없어요</li>';
+    const r=el.getBoundingClientRect(), up=el.dataset.up=='1'||(innerHeight-r.bottom<200&&r.top>innerHeight-r.bottom);   // data-up: 아래 입력칸을 가리지 않게 위로 연다
+    list.hidden=false; list.style.left=r.left+'px'; list.style.width=r.width+'px'; list.style.minWidth='0'; list.style.maxHeight=Math.min(280,(up?r.top:innerHeight-r.bottom)-14)+'px';
+    if(up){ list.style.bottom=(innerHeight-r.top+6)+'px'; list.style.top='auto'; } else { list.style.top=(r.bottom+6)+'px'; list.style.bottom='auto'; }
+    act=-1; list.scrollTop=0;
+  }
+  const pick=li=>{ if(!li||!li.dataset.v) return; inp.value=li.dataset.v; close(); inp.dispatchEvent(new Event('change',{bubbles:true})); };
+  document.addEventListener('input',e=>{ if(e.target.classList&&e.target.classList.contains('combo-in')) open(e.target); });
+  document.addEventListener('click',e=>{ if(e.target.classList&&e.target.classList.contains('combo-in')) open(e.target); });   // 창이 열릴 때의 자동 초점으로는 열지 않는다(다음 입력칸을 가리므로)
+  document.addEventListener('mousedown',e=>{ const li=e.target.closest&&e.target.closest('#comboList li'); if(li){ e.preventDefault(); return; } if(!(e.target.classList&&e.target.classList.contains('combo-in'))) close(); });   // 입력창의 초점은 유지
+  document.addEventListener('click',e=>{ const li=e.target.closest&&e.target.closest('#comboList li'); if(li){ pick(li); } });   // 고르기는 클릭 때: 누르는 순간 목록이 사라지면 클릭이 대화상자 바탕으로 가서 창이 닫힌다
+  document.addEventListener('keydown',e=>{ const a=document.activeElement; if(a&&a.classList&&a.classList.contains('combo-in')&&(!list||list.hidden||inp!==a)&&e.key=='ArrowDown'){ e.preventDefault(); open(a); return; }
+    if(!list||list.hidden||!inp||document.activeElement!==inp) return;
+    const lis=[...list.querySelectorAll('li[data-v]')]; if(!lis.length&&e.key!='Escape') return;
+    if(e.key=='ArrowDown'||e.key=='ArrowUp'){ e.preventDefault(); act=(act+(e.key=='ArrowDown'?1:-1)+lis.length)%lis.length; lis.forEach((x,i)=>x.classList.toggle('act',i==act)); lis[act].scrollIntoView({block:'nearest'}); }
+    else if(e.key=='Enter'&&act>=0){ e.preventDefault(); pick(lis[act]); }
+    else if(e.key=='Escape'){ e.preventDefault(); e.stopPropagation(); close(); } },true);
+  window.addEventListener('resize',close);
+}
 
 
 
@@ -2022,22 +2102,38 @@ function kselHtml(id,opts,val,label){
   const cur=opts.find(o=>o[0]==val)||opts[0]||['',''];
   return `<div class="ksel" id="${id}" data-value="${esc(cur[0])}"><button type="button" class="ksel-b" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(label)}"><span>${esc(cur[1])}</span><i aria-hidden="true">▾</i></button><ul class="ksel-l" role="listbox" hidden>${opts.map(o=>`<li role="option" data-v="${esc(o[0])}"${o[0]==cur[0]?' class="on" aria-selected="true"':''}>${esc(o[1])}</li>`).join('')}</ul></div>`;
 }
-function kselClose(){ document.querySelectorAll('.ksel-l:not([hidden])').forEach(l=>{ l.hidden=true; l.previousElementSibling.setAttribute('aria-expanded','false'); }); }
+function kselClose(){ document.querySelectorAll('.ksel > .ksel-l:not([hidden])').forEach(l=>{ l.hidden=true; l.previousElementSibling.setAttribute('aria-expanded','false'); }); }
 document.addEventListener('click',e=>{
   const b=e.target.closest('.ksel-b');
-  if(b){ const l=b.nextElementSibling, wasOpen=!l.hidden; kselClose(); if(wasOpen) return;
+  if(b){ e.preventDefault(); const k0=b.closest('.ksel'); if(k0&&k0._sync) k0._sync();   // label 안에 있어도 클릭이 되풀이되지 않게 막고, 값이 코드로 바뀐 경우를 맞춘다
+    const l=b.nextElementSibling, wasOpen=!l.hidden; kselClose(); if(wasOpen) return;
     const r=b.getBoundingClientRect(), spaceUp=r.top-12, spaceDown=innerHeight-r.bottom-12, up=spaceUp>=Math.min(260,spaceDown)||spaceUp>spaceDown;
     l.hidden=false; b.setAttribute('aria-expanded','true');
     l.style.left=Math.max(8,Math.min(r.left,innerWidth-Math.max(r.width,170)-8))+'px'; l.style.minWidth=Math.max(r.width,170)+'px';
     l.style.maxHeight=Math.min(280,up?spaceUp:spaceDown)+'px';
     if(up){ l.style.bottom=(innerHeight-r.top+6)+'px'; l.style.top='auto'; } else { l.style.top=(r.bottom+6)+'px'; l.style.bottom='auto'; }
     l.querySelector('.on')?.scrollIntoView({block:'nearest'}); return; }
-  const li=e.target.closest('.ksel-l li');
-  if(li){ const k=li.closest('.ksel'); k.dataset.value=li.dataset.v; k.querySelector('.ksel-b span').textContent=li.textContent; k.querySelectorAll('li').forEach(x=>{ x.classList.toggle('on',x==li); x.setAttribute('aria-selected',x==li); }); kselClose();
+  const li=e.target.closest('.ksel > .ksel-l li');
+  if(li){ e.preventDefault(); const k=li.closest('.ksel'); const ns=k.querySelector('select.ksel-native'); if(ns){ ns.value=li.dataset.v; kselClose(); ns.dispatchEvent(new Event('change',{bubbles:true})); return; }
+    k.dataset.value=li.dataset.v; k.querySelector('.ksel-b span').textContent=li.textContent; k.querySelectorAll('li').forEach(x=>{ x.classList.toggle('on',x==li); x.setAttribute('aria-selected',x==li); }); kselClose();
     if(k.id=='mvTerm'&&sel&&sel.iid){ move(sel.iid,li.dataset.v); focusTerm(li.dataset.v); commit(); }
     return; }
   kselClose();
 });
+// 기존 <select>를 그대로 값 저장소로 두고, 그 위에 같은 모양의 목록을 얹는다(기존 코드는 select.value·change를 계속 쓴다)
+function enhanceSelect(sel){
+  if(sel.dataset.ksel) return; sel.dataset.ksel='1';
+  const wrap=document.createElement('div'); wrap.className='ksel ksel-n'; sel.parentNode.insertBefore(wrap,sel);
+  const b=document.createElement('button'); b.type='button'; b.className='ksel-b'; b.setAttribute('aria-haspopup','listbox'); b.setAttribute('aria-expanded','false'); b.setAttribute('aria-label',sel.getAttribute('aria-label')||'선택');
+  b.innerHTML='<span></span><i aria-hidden="true">▾</i>'; const ul=document.createElement('ul'); ul.className='ksel-l'; ul.setAttribute('role','listbox'); ul.hidden=true;
+  wrap.append(b,ul,sel); sel.classList.add('ksel-native'); sel.tabIndex=-1; sel.setAttribute('aria-hidden','true');
+  const sync=()=>{ const o=sel.options[sel.selectedIndex]; b.querySelector('span').textContent=o?o.textContent:'';
+    ul.innerHTML=[...sel.options].map(o=>`<li role="option" data-v="${esc(o.value)}"${o.selected?' class="on" aria-selected="true"':''}>${esc(o.textContent)}</li>`).join(''); b.disabled=!sel.options.length; };
+  wrap._sync=sync; sync();
+  new MutationObserver(sync).observe(sel,{childList:true,subtree:true,attributes:true,characterData:true});
+  sel.addEventListener('change',sync);
+}
+['pMajor','sYear','sSeason','xKind','xProg'].forEach(id=>{ const e=document.getElementById(id); if(e) enhanceSelect(e); });
 document.addEventListener('keydown',e=>{ if(e.key=='Escape') kselClose(); });
 window.addEventListener('resize',kselClose);
 
@@ -2120,7 +2216,7 @@ mobileMQ.addEventListener('change',()=>{ menuToggle(false); render(); });
     const items=S.cart.map(id=>{ const t=placedTerm(id); return `<li><span class="gn">${esc(nm(id))} <span style="color:var(--muted)">${esc(codeOf(byId[id])||id)}</span></span><span class="gs ${t?'ok':'no'}">${t?'이미 놓임 · '+esc(t):'미배치'}</span><button type="button" data-cart-del="${id}" aria-label="${esc(nm(id))} 빼기">✕</button></li>`; }).join('');
     $('#cartBody').innerHTML=`<h2 id="cartT">목표 과목 장바구니</h2>
       <div class="goal-sum">듣고 싶은 목표 과목을 담아 두면, 필요한 선수과목까지 합쳐서 학기별 추천 배치를 만들어 줘요. 이미 놓은 과목은 그대로 두고, 먼저 미리보기를 본 다음에 반영해요. 과목 세부 창의 "목표에 담기"로도 담을 수 있어요.</div>
-      <div class="cart-add"><input id="cartIn" list="courseList" placeholder="과목 이름이나 코드를 입력하고 목록에서 고르세요" autocomplete="off"><button type="button" class="btn-ghost" id="cartAdd">담기</button></div>
+      <div class="cart-add"><input id="cartIn" class="combo-in" placeholder="과목 이름이나 코드를 입력하고 목록에서 고르세요" autocomplete="off"><button type="button" class="btn-ghost" id="cartAdd">담기</button></div>
       <div id="cartErr" class="alt-err"></div>
       <ul class="cart-l">${items||'<li style="color:var(--muted)">아직 담은 과목이 없어요</li>'}</ul>
       <div class="cart-opt">
